@@ -99,8 +99,11 @@
 .tile.main span.t-sub{ color:inherit; opacity:.85; }
 .tile.main:hover{ background:var(--lagon-strong); }
 
-.kine-cols{ display:grid; gap:24px; }
-@media (min-width:1080px){ .kine-cols{ grid-template-columns:1.1fr .9fr; align-items:start; } }
+.kine-cols{ display:grid; grid-template-columns:minmax(0,1fr); gap:24px; }
+.kine-cols > section{ min-width:0; }
+.alert-row .li-sub{ display:flex; flex-wrap:wrap; gap:6px; }
+.alert-row .badge{ white-space:normal; max-width:100%; }
+@media (min-width:1080px){ .kine-cols{ grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr); align-items:start; } }
 
 .alert-row .li-sub{ display:flex; gap:6px; flex-wrap:wrap; margin-top:4px; }
 .avatar{ width:44px; height:44px; border-radius:50%; display:grid; place-items:center; flex:none; font-weight:800; background:var(--surface-3); color:var(--ink-2); font-size:var(--fs-sm); }
