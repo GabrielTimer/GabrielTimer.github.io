@@ -75,7 +75,9 @@ service cloud.firestore {
       allow get: if true;                 // seulement si on connaît le code exact
       allow list: if listeOk();
       allow create: if isOwner() || (isAutorise() && request.resource.data.kine == moi());
-      allow update: if isOwner() || (isAutorise() && peutVoir(resource.data) && kineDe(request.resource.data) == kineDe(resource.data));
+      // Un compte qui suit seulement les patients du titulaire ne peut pas changer leur type de code (messagerie)
+      allow update: if isOwner() || (isAutorise() && peutVoir(resource.data) && kineDe(request.resource.data) == kineDe(resource.data)
+        && (kineDe(resource.data) == moi() || !request.resource.data.diff(resource.data).affectedKeys().hasAny(["codeV2"])));
       allow delete: if isOwner() || (isAutorise() && kineDe(resource.data) == moi());
 
       match /seances/{id} {
@@ -225,7 +227,9 @@ service cloud.firestore {
     match /bilans/{id} {
       allow get: if isOwner() || (isAutorise() && peutVoir(resource.data));
       allow list: if listeOk();
-      allow create, update: if isOwner() || (isAutorise() && (request.resource.data.kine == moi() || (delegue() && request.resource.data.kine == owner())));
+      allow create: if isOwner() || (isAutorise() && (request.resource.data.kine == moi() || (delegue() && request.resource.data.kine == owner())));
+      // Modifier : il faut aussi pouvoir voir le bilan tel qu'il était (on ne s'approprie pas le bilan d'un autre)
+      allow update: if isOwner() || (isAutorise() && peutVoir(resource.data) && (request.resource.data.kine == moi() || (delegue() && request.resource.data.kine == owner())));
       allow delete: if isOwner() || (isAutorise() && peutVoir(resource.data));
     }
 
@@ -253,9 +257,10 @@ service cloud.firestore {
       allow write: if isOwner();
     }
 
-    // Comptes autorisés : lus par les kinés, modifiés par le titulaire seul
+    // Comptes autorisés : lus par les kinés, modifiés par le titulaire seul.
+    // La clé GitHub (audios de la respiration) : le titulaire seul, même en lecture.
     match /acces/{id} {
-      allow read: if isKine();
+      allow read: if isOwner() || (isAutorise() && id != "github");
       allow write: if isOwner();
     }
 

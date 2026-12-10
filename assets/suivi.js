@@ -150,9 +150,9 @@ export async function mountKineSuivi(box, patient, C){
             const vals = objSuivis.map(s => s.notes?.[g.id]).filter(v => v !== undefined);
             const lastV = vals[vals.length - 1];
             return `<div class="sv-row">
-              <div class="sv-main"><strong>${esc(g.texte)}</strong><span class="small muted">${vals.length ? `${vals[0]}/10 au départ, ${lastV}/10 aujourd'hui` : "Pas encore noté"}</span></div>
+              <div class="sv-main"><strong>${esc(g.texte)}</strong><span class="small muted">${vals.length ? `${esc(vals[0])}/10 au départ, ${esc(lastV)}/10 aujourd'hui` : "Pas encore noté"}</span></div>
               ${sparkHTML(vals, { better:"haut" })}
-              <span class="sv-val num">${lastV === undefined ? "–" : lastV}</span>
+              <span class="sv-val num">${lastV === undefined ? "–" : esc(lastV)}</span>
               <button class="icon-btn sm" type="button" data-s="obj-edit" data-id="${esc(g.id)}" aria-label="Modifier">${icon("edit")}</button>
             </div>`; }).join("")}</div>
             <p class="small muted" style="margin-top:10px">${lastObj ? `Dernier point le ${esc(fmtShortDate(lastObj.date).replace(/\.$/, ""))}.` : "Le patient sera invité à les noter sur son accueil."} Il les note de 0 (impossible) à 10 (comme avant), toutes les ${patient.objectifsJours || OBJ_JOURS} jours.</p>`
@@ -326,7 +326,7 @@ export async function mountKineSuivi(box, patient, C){
           ${res.length ? `<table class="tbl"><thead><tr><th>Date</th><th>Score</th>${res.some(r => r.sousScores) ? "<th>Détail</th>" : ""}<th></th></tr></thead><tbody>${res.map((r, k) => {
             const prev = res[k + 1];
             const delta = prev && r.score !== undefined && prev.score !== undefined ? Math.round((r.score - prev.score) * 10) / 10 : null;
-            return `<tr><td>${esc(fmtShortDate(r.date))}</td><td class="num"><strong>${esc(fmtScore(r.score, q))}</strong>${delta ? ` <span class="faint">(${delta > 0 ? "+" : ""}${String(delta).replace(".", ",")})</span>` : ""}</td>${r.sousScores ? `<td class="small">${Object.entries(r.sousScores).map(([k2, v]) => `${esc(k2)} ${v === null ? "–" : String(v).replace(".", ",")}`).join(" ; ")}</td>` : (res.some(x => x.sousScores) ? "<td></td>" : "")}<td style="width:84px;white-space:nowrap"><button class="icon-btn sm" type="button" data-qprint="${esc(r.id)}" aria-label="Imprimer ce questionnaire" title="Imprimer (questions, réponses et score)">${icon("print")}</button><button class="icon-btn sm danger" type="button" data-qdel="${esc(r.id)}" aria-label="Supprimer cette réponse" title="Supprimer cette réponse">${icon("trash")}</button></td></tr>`; }).join("")}</tbody></table>`
+            return `<tr><td>${esc(fmtShortDate(r.date))}</td><td class="num"><strong>${esc(fmtScore(r.score, q))}</strong>${delta ? ` <span class="faint">(${delta > 0 ? "+" : ""}${String(delta).replace(".", ",")})</span>` : ""}</td>${r.sousScores ? `<td class="small">${Object.entries(r.sousScores).map(([k2, v]) => `${esc(k2)} ${v === null ? "–" : esc(String(v).replace(".", ","))}`).join(" ; ")}</td>` : (res.some(x => x.sousScores) ? "<td></td>" : "")}<td style="width:84px;white-space:nowrap"><button class="icon-btn sm" type="button" data-qprint="${esc(r.id)}" aria-label="Imprimer ce questionnaire" title="Imprimer (questions, réponses et score)">${icon("print")}</button><button class="icon-btn sm danger" type="button" data-qdel="${esc(r.id)}" aria-label="Supprimer cette réponse" title="Supprimer cette réponse">${icon("trash")}</button></td></tr>`; }).join("")}</tbody></table>`
           : `<p class="muted">Pas encore de réponse.</p>`}
           <a class="btn" href="/suivi.html?q=${encodeURIComponent(id)}&pour=${encodeURIComponent(patient.cle)}">${icon("edit")}Remplir avec le patient, ici</a>
         </div>`,

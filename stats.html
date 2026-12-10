@@ -23,8 +23,8 @@
   .bars text{ fill:var(--ink-3); font-size:12px; }
   .bars svg{ max-height:260px; }
   .bars .v{ fill:var(--ink); font-weight:700; }
-  .stat-cols{ display:grid; gap:16px; }
-  @media (min-width:1000px){ .stat-cols{ grid-template-columns:1fr 1fr; align-items:start; } }
+  .stat-cols{ display:grid; grid-template-columns:minmax(0,1fr); gap:16px; }
+  @media (min-width:1000px){ .stat-cols{ grid-template-columns:minmax(0,1fr) minmax(0,1fr); align-items:start; } }
   .stat-cols > .panel + .panel{ margin-top:0; }
   .tbl td.n, .tbl th.n{ text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums; }
   .meter{ display:inline-block; width:60px; height:6px; border-radius:3px; background:var(--surface-3); vertical-align:middle; margin-right:8px; overflow:hidden; }

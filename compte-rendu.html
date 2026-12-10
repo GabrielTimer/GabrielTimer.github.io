@@ -132,7 +132,7 @@ $("#doc").innerHTML = `
   ${goals.length ? `<h2>Objectifs fonctionnels du patient (0 = impossible, 10 = comme avant)</h2>
   <table><thead><tr><th>Objectif</th><th>Départ</th><th>Actuel</th><th>Évolution</th></tr></thead><tbody>${goals.map(g => {
     const v = objS.map(s => s.notes?.[g.id]).filter(x => x !== undefined);
-    return `<tr><td>${esc(g.texte)}</td><td class="n">${v.length ? v[0] + "/10" : "–"}</td><td class="n">${v.length ? v[v.length - 1] + "/10" : "–"}</td><td class="n">${v.length > 1 ? evol(v[0], v[v.length - 1], "haut") : "–"}</td></tr>`;
+    return `<tr><td>${esc(g.texte)}</td><td class="n">${v.length ? esc(v[0]) + "/10" : "–"}</td><td class="n">${v.length ? esc(v[v.length - 1]) + "/10" : "–"}</td><td class="n">${v.length > 1 ? evol(v[0], v[v.length - 1], "haut") : "–"}</td></tr>`;
   }).join("")}</tbody></table>` : ""}
 
   ${qIds.length ? `<h2>Questionnaires validés</h2>
