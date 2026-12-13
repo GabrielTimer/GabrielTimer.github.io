@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Recettes Top</title>
+<meta name="claude:search" content="Application de recettes de cuisine : coller le texte d'une page de recette pour la nettoyer des publicités et la remettre en page claire, portions ajustables d'un clic, mode pas à pas avec minuteurs et conversion Thermomix vers Cecotec Mambo. Catalogue de grands classiques filtrable par saison, catégorie, viande, budget et temps, notes personnelles, favoris, et un outil frigo qui propose des recettes à partir des ingrédients qu'on a.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#331431">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Recettes Top">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#140d16);--ink:light-dark(#22131f,#f7eef3);--mut:light-dark(#6f5d6a,#bfaab8);--line:light-dark(#ecdfe7,#36283a);--soft:light-dark(#f8f1f5,#20152330);--soft:light-dark(#f8f1f5,#1f1522);--card:light-dark(#ffffff,#1b121e);--aub:#331431;--sun:#ffc21a;--tom:light-dark(#d4301a,#ff6b4f);--f1:"Fraunces",Georgia,serif;--f2:"Figtree",system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--f2);overflow-x:clip}
+h1,h2,h3{font-family:var(--f1);line-height:1.08;margin:0;font-weight:800}
+h2{font-size:clamp(22px,3vw,28px)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--tom);outline-offset:2px}
+a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:clamp(16px,4vw,32px)}
+.ico{width:20px;height:20px;flex:none}
+html{scroll-padding-top:72px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.bar{position:sticky;top:0;z-index:30;background:var(--aub);color:#fff}
+.bar .wrap{display:flex;align-items:center;gap:8px;min-height:60px}
+.logo{font:800 24px/1 var(--f1);color:var(--sun);text-decoration:none;margin-inline-end:auto;white-space:nowrap;display:inline-flex;align-items:center;gap:10px}.logo img{width:40px;height:40px;flex:none}@media(max-width:400px){.logo{font-size:20px;gap:8px}.logo img{width:34px;height:34px}}
+.bar nav{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
+.bar nav a{color:#fff;text-decoration:none;padding:0 12px;min-height:44px;display:inline-flex;align-items:center;gap:6px;border-radius:999px;font-weight:700}
+.bar nav a[aria-current=page]{background:rgba(255,255,255,.14)}
+.bar nav a.add{background:var(--sun);color:#22131f}
+#sync{font-size:12px;color:#e6d3e1;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+#sync::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--sync,#999)}
+@media(max-width:620px){#sync span{display:none}.bar nav a .lbl{display:none}.bar nav a{padding:0 10px}}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;border:0;background:var(--soft);color:var(--ink);font-weight:700;text-decoration:none}
+.btn.sun{background:var(--sun);color:#22131f}.btn.tom{background:var(--tom);color:#fff}.btn.aub{background:var(--aub);color:#fff}
+.btn.ghost{background:transparent;box-shadow:inset 0 0 0 2px var(--line)}
+.btn.ic{width:44px;padding:0}
+</style>
+<header class="bar"><div class="wrap">
+<a class="logo" href="#"><img src="data:image/png;base64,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" alt="" width="40" height="40">Recettes Top</a>
+<nav aria-label="Navigation">
+<a href="#" data-nav="cat"><span class="lbl">Catalogue</span><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h16"/></svg></a>
+<a href="#frigo" data-nav="frigo"><span class="lbl">Mon frigo</span><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M5 10h14M9 5v2M9 13v3"/></svg></a>
+<a href="#importer" class="add" data-nav="add"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span class="lbl">Ajouter</span></a>
+</nav>
+<span id="sync" title="Enregistrement"><span>Chargement…</span></span>
+</div></header>
+
+<style>
+.hero{background:var(--aub);color:#fff;padding:26px 0 34px;overflow:hidden}
+.hg{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px;align-items:center}
+.hero h1{font-size:clamp(34px,6vw,56px);color:#fff}
+.hero p{color:#ead9e6;max-width:52ch;margin:12px 0 0}
+.sr{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+.sr input{flex:1 1 240px;min-height:52px;border-radius:999px;border:0;padding:0 22px;font-size:17px;background:#fff;color:#22131f}
+.hart{width:100%;max-height:250px}
+@media(max-width:520px){.seg button{padding:0 11px}}
+@media(max-width:700px){.hg{grid-template-columns:minmax(0,1fr) 120px;gap:12px;align-items:start}.hart{max-height:120px}.hg .sr{grid-column:1/-1}}
+.fl{padding:18px 0 4px;display:grid;gap:10px}
+.seg{display:inline-flex;background:var(--soft);border-radius:999px;padding:4px;gap:2px;flex-wrap:wrap}
+.seg button{border:0;white-space:nowrap;background:none;border-radius:999px;min-height:40px;padding:0 14px;font-weight:700;color:var(--mut)}
+.seg button[aria-pressed=true]{background:var(--aub);color:#fff}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:thin}
+.chips>b{flex:none;align-self:center;font-size:13px;color:var(--mut);font-weight:700;min-width:64px}
+.chip{flex:none;border:2px solid var(--line);background:var(--card);border-radius:999px;min-height:40px;padding:0 14px;font-weight:700;display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+.chip[aria-pressed=true]{background:var(--sun);border-color:var(--sun);color:#22131f}
+.chip i{width:11px;height:11px;border-radius:50%;background:var(--c)}
+.fbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.sel{min-height:44px;border-radius:999px;border:2px solid var(--line);background:var(--card);padding:0 14px;font-weight:700;font-size:16px}
+.sth{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:22px 0 12px;flex-wrap:wrap}
+.sth span,.lnk{color:var(--mut);font-weight:600}
+.lnk{background:none;border:0;text-decoration:underline;min-height:44px}
+.row{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(200px,230px);gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:10px}
+.row>*{scroll-snap-align:start}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,152px),1fr));gap:14px;padding-bottom:56px}
+@media(min-width:700px){.grid{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}}
+.card{position:relative;background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column;transition:transform .15s}
+.card:hover{transform:translateY(-2px)}
+.ct{display:block;background:var(--c);height:112px;position:relative}
+.ct svg{position:absolute;right:6px;bottom:4px;width:64%;height:auto}
+.tt{position:absolute;left:10px;bottom:10px;background:rgba(255,255,255,.92);color:#22131f;font-size:13px;font-weight:800;border-radius:999px;padding:3px 10px}
+.cb{padding:12px 14px 14px;display:grid;gap:4px;flex:1;align-content:start}
+.cb h3{font-size:18px;line-height:1.15}
+.cb h3 a{text-decoration:none}
+.cb h3 a::after{content:"";position:absolute;inset:0}
+.cm{margin:0;color:var(--mut);font-size:13px}
+.cf{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:4px}
+.tag{font-size:12px;font-weight:800;border-radius:6px;padding:2px 8px;background:var(--soft)}
+.tag.r{background:var(--aub);color:var(--sun)}.tag.m{background:var(--tom);color:#fff}.tag.s{background:var(--sun);color:#22131f}
+.st{color:var(--tom);letter-spacing:1px;font-size:14px}
+.fav{position:absolute;top:8px;right:8px;z-index:2;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.92);color:#22131f;display:grid;place-items:center}
+[data-fav][aria-pressed=true] svg{fill:var(--tom);stroke:var(--tom)}
+.empty{padding:40px 16px;text-align:center;color:var(--mut);grid-column:1/-1}
+.mk{font-size:12px;color:var(--mut);margin:0 0 6px}
+</style>
+
+<style>
+.rh{background:var(--c);color:#22131f;padding:10px 0 28px}
+.back{color:inherit;font-weight:800;text-decoration:none;display:inline-flex;min-height:44px;align-items:center;gap:4px}
+.rhg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,280px);gap:20px;align-items:end}
+.rh h1{font-size:clamp(32px,6vw,54px)}
+.kick{font-weight:800;margin:6px 0 10px;font-size:14px}
+.facts{list-style:none;display:flex;flex-wrap:wrap;gap:8px 22px;padding:0;margin:16px 0;font-size:13px;font-weight:700}
+.facts b{display:block;font:800 21px/1.2 var(--f1)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.rh .btn{background:rgba(255,255,255,.78);color:#22131f}
+.rh .btn.aub{background:var(--aub);color:#fff}
+.stars{display:inline-flex;background:rgba(255,255,255,.78);border-radius:999px;padding:0 6px;color:#22131f}
+.stars button{border:0;background:none;width:36px;height:44px;font-size:23px;color:rgba(34,19,31,.28);padding:0}
+.stars button.on{color:var(--aub)}
+.rart{width:100%;height:auto}
+@media(max-width:700px){.rhg{grid-template-columns:1fr}.rart{display:none}}
+.rbody{display:grid;grid-template-columns:minmax(0,350px) minmax(0,1fr);gap:36px;padding-top:28px;padding-bottom:70px;align-items:start}
+@media(max-width:860px){.rbody{grid-template-columns:minmax(0,1fr)}}
+.ingc{background:var(--soft);border-radius:22px;padding:20px}
+@media(min-width:861px){.ingc{position:sticky;top:76px;max-height:calc(100vh - 92px);overflow:auto}}
+.por{display:flex;align-items:center;gap:12px;margin:12px 0 10px}
+.por button{width:44px;height:44px;border-radius:50%;border:0;background:var(--aub);color:#fff;font-size:24px;line-height:1}
+.por output{font:800 32px/1 var(--f1);min-width:2ch;text-align:center}
+.por span{font-weight:700;color:var(--mut)}
+.pre{display:flex;gap:6px;flex-wrap:wrap}
+.pre button{min-width:44px;min-height:40px;border-radius:12px;border:2px solid var(--line);background:var(--card);font-weight:800;padding:0 10px}
+.pre button[aria-pressed=true]{border-color:var(--aub);background:var(--aub);color:#fff}
+.ings{list-style:none;padding:0;margin:12px 0 0}
+.ings li{border-bottom:1px solid var(--line)}
+.ings label{display:flex;gap:12px;align-items:flex-start;padding:10px 0;cursor:pointer}
+.ings input{width:22px;height:22px;accent-color:var(--tom);flex:none;margin:2px 0 0}
+.ings b{display:inline-block;min-width:5.2em;margin-inline-end:4px}
+.ings b:empty{display:none}
+.ings input:checked+span{text-decoration:line-through;opacity:.5}
+.ings .ih{font:800 15px var(--f1);padding:16px 0 2px;border:0;color:var(--tom)}
+.sh{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.steps{list-style:none;padding:0;margin:12px 0}
+.steps li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;padding:16px 0;border-bottom:1px solid var(--line)}
+.steps .n{width:40px;height:40px;border-radius:50%;background:var(--sun);color:#22131f;font:800 18px/1 var(--f1);display:grid;place-items:center}
+.steps p{margin:6px 0 0;font-size:17px}
+.rb{display:inline-flex;align-items:center;gap:5px;background:var(--aub);color:var(--sun);border-radius:8px;padding:0 8px;font-weight:800;white-space:nowrap}
+.rbi{width:15px;height:15px}
+.tbs{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.tbtn{display:inline-flex;align-items:center;gap:6px;min-height:40px;border-radius:999px;border:2px solid var(--line);background:var(--card);font-weight:800;padding:0 12px;font-size:14px}
+.mnote{font-size:14px;color:var(--mut);background:var(--soft);border-radius:14px;padding:10px 14px;margin:12px 0 0;display:flex;gap:10px}
+.tips{border-inline-start:5px solid var(--sun);padding:6px 16px;margin:22px 0}
+.tips h3{font-size:18px}.tips p{margin:6px 0 0}
+.pnote{display:grid;gap:8px;font-weight:800;margin:24px 0}
+.pnote textarea{border:2px solid var(--line);border-radius:14px;background:var(--card);min-height:96px;padding:12px;font-weight:400;font-size:16px;resize:vertical}
+.src{color:var(--mut);font-size:14px}
+</style>
+
+<style>
+.ph{background:var(--sun);color:#22131f;padding:10px 0 26px}
+.ph h1{font-size:clamp(32px,5vw,48px)}
+.ph p{margin:10px 0 0;max-width:60ch;font-weight:500}
+.form{display:grid;gap:18px;max-width:880px;padding-top:24px;padding-bottom:70px}
+.form label,.fs{display:grid;gap:6px;font-weight:800}
+.form input:not([type=checkbox]),.form select,.form textarea{border:2px solid var(--line);border-radius:12px;background:var(--card);min-height:48px;padding:10px 14px;font-size:16px;font-weight:400;width:100%}
+.form textarea{min-height:190px;resize:vertical;line-height:1.5}
+.g3{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+.hint{font-weight:500;color:var(--mut);font-size:14px;margin:0}
+.chk{display:flex;gap:8px;flex-wrap:wrap}
+.chk label{display:inline-flex;flex-direction:row;align-items:center;gap:8px;border:2px solid var(--line);border-radius:999px;min-height:44px;padding:0 14px;font-weight:700}
+.chk input{width:20px;height:20px;accent-color:var(--tom)}
+.how{background:var(--soft);border-radius:18px;padding:16px 20px}
+.how h2{font-size:22px}.how ol{margin:10px 0;padding-inline-start:22px}
+.bt{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.imp textarea{min-height:260px}
+.fridge{display:grid;gap:14px}
+.fin{display:flex;gap:8px;flex-wrap:wrap}
+.fin input{flex:1 1 220px;min-height:52px;border-radius:999px;border:2px solid var(--line);background:var(--card);padding:0 20px;font-size:17px}
+.mine-ing{display:flex;gap:8px;flex-wrap:wrap;min-height:44px;align-items:center}
+.mine-ing button{display:inline-flex;align-items:center;gap:6px;min-height:40px;border-radius:999px;border:0;background:var(--aub);color:#fff;font-weight:700;padding:0 8px 0 14px}
+.mine-ing button svg{width:16px;height:16px}
+.res{display:grid;gap:12px}
+.ri{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:10px;position:relative}
+.ri .sw{background:var(--c);border-radius:12px;height:72px;display:grid;place-items:center}
+.ri .sw svg{width:62px}
+.ri h3{font-size:18px}.ri h3 a{text-decoration:none}.ri h3 a::after{content:"";position:absolute;inset:0}
+.ri p{margin:2px 0 0;font-size:14px;color:var(--mut)}
+.ri p.ok{color:var(--ink)}.ri p.ok b{color:var(--tom)}
+.pct{font:800 22px/1 var(--f1);text-align:center;color:var(--tom);padding-inline-end:6px}
+.pct small{display:block;font:700 11px var(--f2);color:var(--mut)}
+.ai{background:var(--aub);color:#fff;border-radius:22px;padding:20px;display:grid;gap:12px}
+.ai h2{color:var(--sun)}
+.aic{background:rgba(255,255,255,.08);border-radius:16px;padding:14px 16px;display:grid;gap:6px}
+.aic h3{font-size:20px}.aic p{margin:0;color:#ead9e6}
+.aic .btn{justify-self:start}
+</style>
+
+<style>
+#step{position:fixed;inset:0;z-index:50;background:#1c0a1b;color:#fff;display:flex;flex-direction:column}
+#step[hidden],#sheet[hidden],#modal[hidden]{display:none}
+.sxh{display:flex;align-items:center;gap:10px;padding:10px clamp(12px,3vw,28px)}
+.sxh .ti{flex:1;min-width:0;line-height:1.2}
+.sxh small{display:block;color:#cdb6c8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sxh b{font-size:17px}
+.ib{width:48px;height:48px;border-radius:50%;border:0;background:rgba(255,255,255,.13);color:#fff;display:grid;place-items:center;flex:none}
+.ingb{display:inline-flex;align-items:center;gap:8px;min-height:48px;border-radius:999px;border:0;background:var(--sun);color:#22131f;font-weight:800;padding:0 16px}
+.prog{height:6px;background:rgba(255,255,255,.14)}.prog i{display:block;height:100%;background:var(--sun);transition:width .3s}
+.sxm{flex:1;overflow-y:auto;width:100%}
+.sxm>div{max-width:900px;margin:0 auto;padding:26px clamp(16px,5vw,56px) 40px}
+.eyb{color:var(--sun);font-weight:800;margin:0 0 10px}
+.big{font-size:clamp(22px,4.6vw,34px);line-height:1.38;margin:0 0 18px;font-weight:500}
+.big .rb{background:var(--sun);color:#22131f;white-space:normal}
+.big .rbi{width:22px;height:22px}
+#step .tbtn{background:transparent;color:#fff;border-color:rgba(255,255,255,.3);min-height:48px;font-size:16px}
+.here{background:rgba(255,255,255,.07);border-radius:18px;padding:14px 18px;margin-top:18px}
+.here h3{font-size:17px;color:var(--sun)}
+#step .ings li{border-color:rgba(255,255,255,.14)}
+#step .ings{font-size:18px}
+#step .por span{color:#cdb6c8}#step .por button{background:var(--sun);color:#22131f}
+#step .pre button{background:transparent;border-color:rgba(255,255,255,.3);color:#fff}
+#step .pre button[aria-pressed=true]{background:#fff;color:#22131f}
+#step .stars{background:rgba(255,255,255,.12);color:#fff}#step .stars button{color:rgba(255,255,255,.3)}#step .stars button.on{color:var(--sun)}
+.sxf{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:10px;padding:12px clamp(12px,3vw,28px) 16px;max-width:900px;width:100%;margin:0 auto}
+.sxf button{min-height:60px;border-radius:18px;border:0;font-weight:800;font-size:18px;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.sxf .pv{background:rgba(255,255,255,.12);color:#fff}.sxf .nx{background:var(--sun);color:#22131f}
+#sheet{position:fixed;inset:0;z-index:60;background:rgba(10,3,10,.55);display:flex;align-items:flex-end;justify-content:center}
+.shc{background:var(--bg);color:var(--ink);width:min(640px,100%);max-height:86vh;overflow:auto;border-radius:24px 24px 0 0;padding:18px 20px 30px;animation:up .22s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+.shh{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.shh .ib{background:var(--soft);color:var(--ink)}
+#timers{position:fixed;right:12px;bottom:12px;z-index:70;display:grid;gap:8px;justify-items:end}
+body.stepping #timers{bottom:96px}
+.tm{display:flex;align-items:center;gap:8px;background:var(--aub);color:#fff;border-radius:999px;padding:4px 4px 4px 16px;box-shadow:0 8px 24px rgba(0,0,0,.28);font-weight:700;max-width:calc(100vw - 24px)}
+.tm .tl{font-size:13px;max-width:30vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tm b{font-variant-numeric:tabular-nums;font-size:19px;color:var(--sun);min-width:3.4em;text-align:center}
+.tm.done{background:var(--tom);animation:pulse 1s infinite}.tm.done b{color:#fff}
+@keyframes pulse{50%{transform:scale(1.05)}}
+.tm button{width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.16);color:#fff;display:grid;place-items:center}
+#modal{position:fixed;inset:0;z-index:80;background:rgba(10,3,10,.55);display:grid;place-items:center;padding:16px}
+.mc{background:var(--bg);border-radius:22px;padding:22px;max-width:420px;width:100%}
+.mc p{margin:0 0 18px;font-size:17px}
+.mca{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+#toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,160px);background:#22131f;color:#fff;padding:12px 18px;border-radius:14px;z-index:90;transition:transform .25s;max-width:90vw;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+#toast.show{transform:translate(-50%,0)}
+body.stepping #toast{bottom:100px}
+</style>
+
+<main id="app"><div class="wrap" style="padding:40px 16px">Chargement des recettes…</div></main>
+<div id="step" hidden role="dialog" aria-modal="true" aria-label="Mode pas à pas"></div>
+<div id="sheet" hidden></div>
+<div id="timers" aria-live="polite"></div>
+<div id="modal" hidden></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const norm=s=>String(s||'').toLowerCase().replace(/œ/g,'oe').replace(/æ/g,'ae').normalize('NFD').replace(/[̀-ͯ]/g,'');
+const num=v=>String(v).replace('.',',');
+const lsGet=k=>{try{return localStorage.getItem('rtop.'+k)}catch(e){return null}};
+const lsSet=(k,v)=>{try{localStorage.setItem('rtop.'+k,v)}catch(e){}};
+const app=$('#app'),stepEl=$('#step'),sheet=$('#sheet'),modal=$('#modal');
+
+const CATS={apero:['Apéritif','#7cc6e6'],entree:['Entrée','#ffc21a'],soupe:['Soupe','#f39a2b'],plat:['Plat','#e2452a'],accomp:['Accompagnement','#dcbc8c'],dessert:['Dessert','#f4a7c3'],base:['Bases & sauces','#b9d46b']};
+const PROT={boeuf:'Bœuf',porc:'Porc',volaille:'Volaille',agneau:'Agneau',veau:'Veau',poisson:'Poisson',veggie:'Végétarien'};
+const MEAT=['boeuf','porc','volaille','agneau','veau'];
+const SEAS={1:'Hiver',2:'Printemps',3:'Été',4:'Automne'};
+const NOW=(m=>m===11||m<2?1:m<5?2:m<8?3:4)(new Date().getMonth());
+const SADJ={1:'cet hiver',2:'ce printemps',3:'cet été',4:'cet automne'};
+const BUD={1:'€',2:'€€',3:'€€€'},BUDL={1:'Bon marché',2:'Moyen',3:'Plus cher'};
+const DIFF=['','Facile','Moyen','Élaboré'];
+const SEASONAL={1:['poireau','potiron','chou','carotte','pomme de terre','endive','céleri','navet','champignon','pomme','poire','orange','clémentine','citron','kiwi','oignon'],2:['asperge','petits pois','radis','épinard','carotte nouvelle','artichaut','rhubarbe','fraise','navet nouveau','agneau','ail nouveau'],3:['tomate','courgette','aubergine','poivron','concombre','haricot vert','melon','pêche','abricot','cerise','fraise','basilic'],4:['potiron','courge','champignon','chou-fleur','brocoli','poireau','betterave','pomme','poire','raisin','figue','châtaigne']};
+
+const ICONS={back:'<path d="M15 18l-6-6 6-6"/>',next:'<path d="M9 18l6-6-6-6"/>',play:'<path d="M7 4l13 8-13 8z" fill="currentColor"/>',heart:'<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/>',x:'<path d="M18 6L6 18M6 6l12 12"/>',timer:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/>',list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',copy:'<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',edit:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',trash:'<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/>',pause:'<path d="M7 4v16M17 4v16"/>',robot:'<rect x="5" y="8" width="14" height="12" rx="3"/><path d="M9 4h6M12 4v4M9 13h.01M15 13h.01"/>',spark:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/>',check:'<path d="M20 6L9 17l-5-5"/>',plus:'<path d="M12 5v14M5 12h14"/>'};
+const I=(n,c='ico')=>`<svg class="${c}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n]}</svg>`;
+const W='rgba(255,255,255,.6)';
+const ART={
+plat:`<path d="M18 36v26a12 12 0 0 0 12 12h60a12 12 0 0 0 12-12V36z" fill="${W}"/><ellipse cx="60" cy="36" rx="44" ry="7" fill="${W}"/><path d="M18 46H7M102 46h11M50 28h20M44 20c-5-6 5-9 0-15M60 20c-5-6 5-9 0-15M76 20c-5-6 5-9 0-15"/>`,
+soupe:`<path d="M12 42h96a48 32 0 0 1-96 0z" fill="${W}"/><path d="M40 76h40M74 32l24-24"/><path d="M40 32c-4-5 4-8 0-14M56 32c-4-5 4-8 0-14"/>`,
+dessert:`<path d="M14 72h92V42L14 60z" fill="${W}"/><path d="M14 60v12M14 66h92"/><circle cx="92" cy="30" r="8" fill="#e2452a"/><path d="M92 22c2-7 8-10 14-10"/>`,
+entree:`<ellipse cx="60" cy="58" rx="52" ry="18" fill="${W}"/><ellipse cx="60" cy="56" rx="32" ry="10"/><path d="M44 52c6-15 22-15 28 0-9 6-19 6-28 0z" fill="#6aa84f"/><circle cx="80" cy="50" r="6" fill="#e2452a"/>`,
+apero:`<path d="M38 10h36l-5 34a13 13 0 0 1-26 0z" fill="${W}"/><path d="M56 57v20M44 78h24M74 16l20-9"/><circle cx="94" cy="62" r="9" fill="#6aa84f"/><circle cx="24" cy="66" r="7" fill="#e2452a"/>`,
+accomp:`<path d="M22 82l46-46"/><ellipse cx="80" cy="24" rx="12" ry="18" transform="rotate(45 80 24)" fill="${W}"/><path d="M12 64c12-8 26-8 38 0"/>`,
+base:`<path d="M18 84l28-28"/><path d="M46 56c-6-22 10-48 32-48 20 0 22 18 8 34-12 14-32 18-40 14z" fill="${W}"/><path d="M50 52c4-16 16-32 28-40M56 56c10-10 22-24 26-40"/>`};
+const art=(cat,cls='art')=>`<svg class="${cls}" viewBox="0 0 120 90" fill="none" stroke="#331431" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ART[cat]||ART.plat}</svg>`;
+
+/* ---------- Catalogue de base : grands classiques plébiscités, textes réécrits ---------- */
+const BASE=[];
+const B=(id,title,cat,prot,seas,serv,prep,cook,diff,bud,ing,steps,tips,yu)=>BASE.push({id,title,cat,prot,seasons:seas==='0'?[]:[...seas].map(Number),serv,prep,cook,diff,bud,ing,steps,tips:tips||'',yu:yu||'pers.',src:'base'});
+
+B('quiche-lorraine','Quiche lorraine','plat','porc','0',6,20,40,1,1,["1 pâte brisée","200 g lardons fumés","3 œufs","20 cl crème fraîche épaisse","25 cl lait entier","1 pincée muscade","poivre"],["Préchauffer le four à 180 °C. Foncer un moule à tarte avec la pâte et la piquer à la fourchette.","Faire revenir les lardons à sec 5 min dans une poêle, puis les égoutter sur du papier absorbant.","Battre les œufs avec la crème et le lait. Poivrer et ajouter la muscade (inutile de saler : les lardons le sont déjà).","Répartir les lardons sur le fond de tarte et verser l'appareil par-dessus.","Cuire 40 min, jusqu'à ce que le dessus soit pris et bien doré. Servir chaud ou tiède avec une salade verte."],"Pour un fond bien croustillant, précuire la pâte 10 min à blanc avant de la garnir.");
+B('veloute-potiron','Velouté de potiron','soupe','veggie','41',4,10,30,1,1,["800 g potiron (chair)","1 pomme de terre","1 oignon","20 g beurre","600 ml eau","1 cube bouillon de légumes","10 cl crème liquide","1 pincée muscade","sel, poivre"],["Mettre l'oignon coupé en deux dans le bol et mixer 5 s / vitesse 5. Racler les parois avec la spatule.","Ajouter le beurre et faire revenir 3 min / 120°C / vitesse 1.","Ajouter le potiron et la pomme de terre en morceaux, l'eau et le cube de bouillon. Cuire 25 min / 100°C / vitesse 1.","Ajouter la crème et la muscade, puis mixer 1 min / vitesse 5-10 en augmentant progressivement. Rectifier l'assaisonnement.","Servir bien chaud, avec quelques graines de courge grillées."],"Sans robot : faire fondre l'oignon au beurre dans une casserole, ajouter les légumes et l'eau, cuire 25 min puis mixer avec la crème.");
+B('soupe-oignon','Soupe à l\'oignon gratinée','soupe','veggie','14',4,20,45,1,1,["6 oignons jaunes","50 g beurre","1 c. à soupe farine","15 cl vin blanc sec","1 l bouillon de légumes","8 tranches pain de campagne","150 g gruyère râpé","sel, poivre"],["Émincer finement les oignons.","Les faire fondre dans le beurre à feu moyen pendant 20 min en remuant souvent, jusqu'à ce qu'ils soient bien blonds.","Saupoudrer de farine, mélanger 1 min puis déglacer au vin blanc.","Verser le bouillon, saler, poivrer et laisser mijoter 20 min à couvert.","Répartir la soupe dans des bols allant au four, poser le pain grillé, couvrir de fromage et gratiner 5 min sous le gril."],"Le secret, c'est la patience : des oignons bien caramélisés donnent toute la couleur et le goût.");
+B('houmous','Houmous express','apero','veggie','0',6,10,0,1,1,["400 g pois chiches cuits égouttés","1 gousse ail","2 c. à soupe tahini (purée de sésame)","1 citron (jus)","4 c. à soupe huile d'olive","4 c. à soupe eau froide","1 c. à café cumin","1 pincée sel","1 pincée paprika"],["Mettre l'ail dans le bol et mixer 3 s / vitesse 7.","Ajouter les pois chiches, le tahini, le jus de citron, l'huile, le cumin et le sel. Mixer 1 min / vitesse 7.","Racler les parois, ajouter l'eau froide et mixer encore 30 s / vitesse 8 pour une texture bien lisse.","Verser dans un plat creux, tracer un sillon à la cuillère, arroser d'huile d'olive et saupoudrer de paprika."],"L'eau très froide rend le houmous plus aérien.");
+B('gaspacho','Gaspacho andalou','soupe','veggie','3',4,15,0,1,1,["1 kg tomates bien mûres","1 concombre","1 poivron rouge","1/2 oignon rouge","1 gousse ail","50 g pain rassis","5 c. à soupe huile d'olive","2 c. à soupe vinaigre de Xérès","sel, poivre"],["Faire tremper le pain 5 min dans un peu d'eau, puis l'essorer.","Couper les légumes en gros morceaux : peler le concombre, épépiner le poivron.","Mettre l'ail et l'oignon dans le bol et mixer 5 s / vitesse 7.","Ajouter les tomates, le concombre, le poivron et le pain. Mixer 2 min / vitesse 5-10 en augmentant progressivement.","Ajouter l'huile et le vinaigre, saler, poivrer et mixer 30 s / vitesse 10.","Réserver au moins 2 h au frais. Servir très froid avec des petits dés de légumes."]);
+B('salade-nicoise','Salade niçoise','entree','poisson','3',4,25,10,1,2,["4 tomates","4 œufs","200 g haricots verts","1 poivron vert","1 oignon nouveau","1 boîte thon au naturel","8 filets anchois","50 g olives noires","1 cœur laitue","# Vinaigrette","4 c. à soupe huile d'olive","1 c. à soupe vinaigre de vin","1 c. à café moutarde"],["Cuire les œufs 10 min dans l'eau bouillante, les rafraîchir, les écaler et les couper en quartiers.","Cuire les haricots verts 8 min à l'eau salée puis les plonger dans de l'eau glacée.","Couper les tomates en quartiers, émincer le poivron et l'oignon.","Fouetter la moutarde avec le vinaigre, puis l'huile.","Disposer la salade puis tous les ingrédients sur un grand plat. Arroser de vinaigrette au moment de servir."]);
+B('tarte-tomate-moutarde','Tarte à la tomate et moutarde','entree','veggie','3',6,15,35,1,1,["1 pâte brisée","2 c. à soupe moutarde forte","5 tomates","100 g emmental râpé","2 c. à soupe huile d'olive","1 c. à café herbes de Provence","sel, poivre"],["Préchauffer le four à 200 °C. Foncer le moule avec la pâte et la piquer.","Étaler la moutarde sur le fond puis parsemer de fromage.","Couper les tomates en rondelles et les disposer en rosace en les faisant se chevaucher.","Arroser d'huile d'olive, saupoudrer d'herbes, saler et poivrer.","Cuire 35 min. Laisser tiédir 10 min avant de démouler."],"Égoutter les rondelles de tomate 10 min sur du papier absorbant évite une pâte détrempée.");
+B('oeufs-mimosa','Œufs mimosa','entree','veggie','2',4,15,10,1,1,["6 œufs","3 c. à soupe mayonnaise","1 c. à café moutarde","1 c. à soupe ciboulette ciselée","1 pincée paprika","sel, poivre"],["Plonger les œufs dans l'eau bouillante et cuire 10 min. Les refroidir dans l'eau froide puis les écaler.","Couper les œufs en deux dans la longueur et retirer les jaunes.","Écraser 4 jaunes à la fourchette avec la mayonnaise et la moutarde. Saler, poivrer.","Garnir les blancs de cette préparation à la cuillère ou à la poche.","Émietter les jaunes restants par-dessus, puis parsemer de ciboulette et de paprika."]);
+B('cake-jambon-olives','Cake jambon olives','apero','porc','0',8,15,45,1,1,["180 g farine","1 sachet levure chimique","3 œufs","10 cl huile","12 cl lait","100 g gruyère râpé","150 g jambon en dés","100 g olives vertes dénoyautées","sel, poivre"],["Préchauffer le four à 180 °C et beurrer un moule à cake.","Mélanger la farine et la levure, puis incorporer les œufs un à un.","Ajouter l'huile et le lait tiède petit à petit pour obtenir une pâte lisse.","Incorporer le fromage, le jambon et les olives. Poivrer, saler légèrement.","Verser dans le moule et cuire 45 min : la lame d'un couteau doit ressortir sèche."],"Meilleur le lendemain, coupé en petits cubes pour l'apéritif.","parts");
+B('veloute-poireaux','Velouté poireaux pommes de terre','soupe','veggie','41',4,10,30,1,1,["3 poireaux","3 pommes de terre","1 oignon","20 g beurre","800 ml eau","1 cube bouillon de légumes","5 cl crème liquide","sel, poivre"],["Mettre l'oignon dans le bol et mixer 5 s / vitesse 5.","Ajouter le beurre et faire revenir 3 min / 120°C / vitesse 1.","Ajouter les poireaux lavés en tronçons, les pommes de terre en cubes, l'eau et le bouillon. Cuire 25 min / 100°C / vitesse 1.","Ajouter la crème et mixer 1 min / vitesse 5-10 en augmentant progressivement.","Rectifier l'assaisonnement et servir."]);
+B('boeuf-bourguignon','Bœuf bourguignon','plat','boeuf','41',6,30,180,2,3,["1,5 kg bœuf à braiser (paleron, joue)","200 g lardons","250 g champignons de Paris","2 carottes","2 oignons","2 gousses ail","75 cl vin rouge","2 c. à soupe farine","40 g beurre","25 cl bouillon de bœuf","1 bouquet garni","sel, poivre"],["La veille si possible, faire mariner la viande en gros cubes dans le vin avec les carottes en rondelles et le bouquet garni.","Égoutter la viande en gardant la marinade, la sécher puis la faire dorer en plusieurs fois dans une cocotte avec le beurre. Réserver.","Dans la même cocotte, faire revenir les lardons et les oignons émincés 5 min. Remettre la viande, saupoudrer de farine et remuer 2 min.","Verser la marinade et le bouillon, ajouter l'ail écrasé. Saler, poivrer.","Couvrir et laisser mijoter à feu très doux 3 h en remuant de temps en temps.","Poêler les champignons et les ajouter 30 min avant la fin. Servir avec des pommes vapeur ou des pâtes fraîches."],"Encore meilleur réchauffé le lendemain.");
+B('blanquette-veau','Blanquette de veau','plat','veau','14',6,30,120,2,3,["1,2 kg veau (épaule et tendron)","2 carottes","1 oignon piqué de 2 clous de girofle","1 bouquet garni","250 g champignons de Paris","# Sauce","40 g beurre","40 g farine","20 cl crème fraîche","1 jaune d'œuf","1/2 citron (jus)"],["Mettre la viande en morceaux dans une cocotte, couvrir d'eau froide et porter à ébullition. Écumer.","Ajouter les carottes, l'oignon, le bouquet garni, saler et laisser mijoter 1 h 30 à couvert.","Cuire les champignons émincés 10 min dans une noix de beurre.","Dans une casserole, faire fondre le beurre, ajouter la farine et cuire 2 min en fouettant. Verser 50 cl de bouillon de cuisson filtré et laisser épaissir 5 min.","Hors du feu, ajouter la crème mélangée au jaune d'œuf et au jus de citron.","Napper la viande égouttée et les champignons de sauce. Servir avec du riz."]);
+B('hachis-parmentier','Hachis parmentier','plat','boeuf','41',6,30,30,1,2,["1 kg pommes de terre","600 g bœuf haché","2 oignons","2 gousses ail","1 c. à soupe concentré de tomate","30 cl lait","60 g beurre","1 pincée muscade","80 g gruyère râpé","sel, poivre"],["Cuire les pommes de terre épluchées 25 min dans l'eau salée.","Pendant ce temps, faire revenir les oignons émincés et l'ail, puis la viande 8 min. Ajouter le concentré de tomate, saler, poivrer.","Écraser les pommes de terre avec le lait chaud, 40 g de beurre et la muscade.","Préchauffer le four à 200 °C. Étaler la viande dans un plat beurré, couvrir de purée.","Parsemer de fromage et du reste de beurre en noisettes. Gratiner 30 min."]);
+B('gratin-dauphinois','Gratin dauphinois','accomp','veggie','0',6,20,75,1,1,["1,5 kg pommes de terre à chair ferme","50 cl lait entier","30 cl crème liquide entière","2 gousses ail","20 g beurre","1 pincée muscade","sel, poivre"],["Préchauffer le four à 160 °C.","Éplucher les pommes de terre et les couper en rondelles fines (3 mm) sans les rincer : l'amidon fait la liaison.","Porter le lait, la crème, une gousse d'ail écrasée, le sel, le poivre et la muscade à frémissement. Y cuire les pommes de terre 10 min en remuant.","Frotter un plat avec l'autre gousse d'ail, le beurrer et y verser le tout.","Cuire 1 h 15 jusqu'à ce que le dessus soit doré et les pommes de terre fondantes."],"Pas de fromage dans le vrai dauphinois : c'est la crème qui gratine.");
+B('lasagnes-bolognaise','Lasagnes à la bolognaise','plat','boeuf','0',6,40,45,2,2,["12 feuilles lasagnes","# Bolognaise","500 g bœuf haché","1 oignon","1 carotte","2 gousses ail","800 g tomates concassées","2 c. à soupe concentré de tomate","2 c. à soupe huile d'olive","1 c. à café origan","# Béchamel","50 g beurre","50 g farine","75 cl lait","1 pincée muscade","# Finition","100 g parmesan râpé"],["Faire revenir l'oignon, la carotte et l'ail hachés dans l'huile 5 min. Ajouter la viande et la faire dorer.","Ajouter les tomates, le concentré et l'origan. Saler, poivrer et laisser mijoter 20 min.","Pour la béchamel, faire fondre le beurre, ajouter la farine, puis le lait en fouettant jusqu'à épaississement. Assaisonner de muscade.","Préchauffer le four à 180 °C. Dans un plat, alterner béchamel, feuilles de lasagne, bolognaise, en terminant par la béchamel.","Parsemer de parmesan et cuire 45 min. Laisser reposer 10 min avant de couper."]);
+B('poulet-basquaise','Poulet basquaise','plat','volaille','3',4,25,50,1,2,["6 cuisses de poulet","2 poivrons rouges","2 poivrons verts","2 oignons","3 gousses ail","6 tomates","10 cl vin blanc","3 c. à soupe huile d'olive","1 pincée piment d'Espelette","1 bouquet garni","sel"],["Faire dorer les morceaux de poulet dans l'huile sur toutes les faces, puis les réserver.","Dans la même cocotte, faire fondre les oignons et les poivrons émincés 10 min.","Ajouter l'ail, les tomates en morceaux, le vin, le bouquet garni et le piment. Saler.","Remettre le poulet, couvrir et laisser mijoter 40 min.","Servir avec du riz blanc."]);
+B('risotto-champignons','Risotto aux champignons','plat','veggie','4',4,10,25,1,2,["40 g parmesan","1 échalote","2 c. à soupe huile d'olive","300 g riz arborio","10 cl vin blanc sec","250 g champignons","900 ml eau","1 cube bouillon de légumes","30 g beurre"],["Mettre le parmesan en morceaux dans le bol et râper 10 s / vitesse 10. Réserver.","Mettre l'échalote et mixer 5 s / vitesse 5. Ajouter l'huile et faire revenir 3 min / 120°C / vitesse 1.","Ajouter le riz et le nacrer 2 min / 120°C / sens inverse / vitesse 1.","Verser le vin blanc et cuire 1 min / 100°C / sens inverse / vitesse 1, sans le bouchon.","Ajouter les champignons émincés, l'eau et le bouillon. Cuire 17 min / 100°C / sens inverse / vitesse 1, sans le bouchon (le panier vapeur posé sur le couvercle évite les projections).","Ajouter le beurre et le parmesan, mélanger délicatement à la spatule et laisser reposer 2 min avant de servir."]);
+B('carbonara','Spaghetti carbonara','plat','porc','0',4,10,12,1,2,["400 g spaghetti","150 g guanciale ou pancetta","4 jaunes d'œufs","1 œuf entier","80 g pecorino ou parmesan râpé","poivre noir"],["Cuire les spaghetti dans une grande casserole d'eau salée selon le temps indiqué.","Pendant ce temps, faire dorer le guanciale coupé en lardons dans une poêle sans matière grasse.","Fouetter les jaunes, l'œuf entier et le fromage avec beaucoup de poivre.","Égoutter les pâtes en gardant une louche d'eau de cuisson, les verser dans la poêle hors du feu.","Ajouter les œufs et un peu d'eau de cuisson, mélanger vivement : la sauce doit devenir crémeuse sans cuire les œufs. Servir aussitôt."],"Pas de crème dans la recette d'origine : c'est l'eau de cuisson qui rend la sauce onctueuse.");
+B('chili-con-carne','Chili con carne','plat','boeuf','14',6,20,60,1,2,["600 g bœuf haché","2 oignons","2 gousses ail","1 poivron rouge","800 g tomates concassées","500 g haricots rouges cuits","2 c. à soupe concentré de tomate","2 c. à café cumin","1 c. à café paprika fumé","1 c. à café piment en poudre","2 c. à soupe huile","sel"],["Faire revenir les oignons, l'ail et le poivron dans l'huile 5 min.","Ajouter la viande et la faire dorer en l'émiettant.","Ajouter les épices et remuer 1 min pour les torréfier.","Verser les tomates et le concentré, saler et laisser mijoter 45 min à feu doux.","Ajouter les haricots rouges égouttés et cuire encore 15 min. Servir avec du riz."]);
+B('ratatouille','Ratatouille','plat','veggie','3',6,30,60,1,1,["2 aubergines","3 courgettes","2 poivrons","6 tomates","2 oignons","3 gousses ail","6 c. à soupe huile d'olive","1 bouquet garni","quelques feuilles basilic","sel, poivre"],["Couper tous les légumes en cubes d'environ 2 cm.","Faire revenir séparément les aubergines, les courgettes puis les poivrons dans un peu d'huile, 8 min chacun, et les réserver.","Faire fondre les oignons, ajouter l'ail et les tomates, cuire 10 min.","Remettre tous les légumes avec le bouquet garni, saler, poivrer et mijoter 45 min à feu doux.","Ajouter le basilic ciselé au moment de servir, chaud ou froid."],"Cuire les légumes séparément garde à chacun sa texture et son goût.");
+B('tartiflette','Tartiflette','plat','porc','14',6,25,30,1,2,["1,5 kg pommes de terre","1 reblochon","200 g lardons","2 oignons","15 cl vin blanc sec","10 cl crème fraîche","20 g beurre","poivre"],["Cuire les pommes de terre 20 min dans l'eau salée, les éplucher et les couper en rondelles.","Faire revenir les oignons émincés et les lardons dans le beurre 8 min. Déglacer au vin blanc.","Préchauffer le four à 200 °C. Dans un plat, mélanger pommes de terre, lardons, oignons et crème. Poivrer.","Couper le reblochon en deux dans l'épaisseur et le poser croûte vers le haut.","Cuire 30 min jusqu'à ce que le fromage soit fondu et doré."]);
+B('poulet-roti','Poulet rôti au citron et à l\'ail','plat','volaille','0',4,10,75,1,2,["1 poulet fermier","40 g beurre mou","1 citron","4 gousses ail","3 brins thym","10 cl eau","sel, poivre"],["Sortir le poulet du réfrigérateur 30 min avant. Préchauffer le four à 210 °C.","Badigeonner la peau de beurre, saler et poivrer généreusement.","Glisser dans la carcasse le citron coupé en deux, l'ail en chemise et le thym.","Mettre dans un plat avec l'eau et rôtir 1 h 15 en arrosant toutes les 20 min.","Vérifier la cuisson : le jus qui coule de la cuisse doit être clair. Laisser reposer 10 min sous une feuille d'aluminium avant de découper."]);
+B('curry-poulet-coco','Curry de poulet au lait de coco','plat','volaille','0',4,10,25,1,2,["1 oignon","2 gousses ail","3 cm gingembre frais","2 c. à soupe huile","2 c. à soupe pâte de curry rouge","600 g blancs de poulet","400 ml lait de coco","200 g tomates concassées","1 pincée sel","coriandre fraîche"],["Mettre l'oignon, l'ail et le gingembre épluchés dans le bol et mixer 5 s / vitesse 5.","Ajouter l'huile et la pâte de curry, faire revenir 4 min / 120°C / vitesse 1.","Ajouter le poulet en cubes et cuire 4 min / 100°C / sens inverse / vitesse mijotage.","Ajouter le lait de coco, les tomates et le sel. Cuire 15 min / 100°C / sens inverse / vitesse mijotage, sans le bouchon.","Parsemer de coriandre et servir avec du riz basmati."]);
+B('saumon-papillote','Saumon en papillote citron et aneth','plat','poisson','2',4,15,20,1,3,["4 pavés saumon","2 courgettes","1 citron","4 brins aneth","4 c. à soupe huile d'olive","sel, poivre"],["Préchauffer le four à 200 °C.","Couper les courgettes en fines rondelles et le citron en tranches.","Sur 4 feuilles de papier cuisson, déposer les courgettes, un pavé de saumon, deux tranches de citron et un brin d'aneth.","Arroser d'huile, saler, poivrer et fermer hermétiquement les papillotes.","Cuire 20 min et servir dans la papillote."]);
+B('navarin-agneau','Navarin d\'agneau printanier','plat','agneau','2',6,30,90,2,3,["1,2 kg épaule d'agneau en morceaux","12 oignons grelots","1 botte carottes nouvelles","1 botte navets nouveaux","300 g petits pois","500 g pommes de terre grenaille","2 c. à soupe farine","1 c. à soupe concentré de tomate","2 gousses ail","1 bouquet garni","50 cl bouillon","2 c. à soupe huile","sel, poivre"],["Faire dorer la viande dans l'huile, saupoudrer de farine et remuer 2 min.","Ajouter le concentré de tomate, l'ail, le bouquet garni et le bouillon. Saler, poivrer, couvrir et mijoter 45 min.","Ajouter les oignons, les carottes, les navets et les pommes de terre. Cuire encore 30 min.","Ajouter les petits pois et poursuivre 15 min. Servir bien chaud."]);
+B('croque-monsieur','Croque-monsieur','plat','porc','0',4,10,15,1,1,["8 tranches pain de mie","4 tranches jambon blanc","150 g emmental râpé","# Béchamel rapide","20 g beurre","20 g farine","25 cl lait","1 pincée muscade"],["Préparer la béchamel : faire fondre le beurre, ajouter la farine, puis le lait en fouettant jusqu'à épaississement. Ajouter la muscade.","Préchauffer le four à 200 °C. Tartiner 4 tranches de pain de béchamel, poser le jambon et un peu de fromage.","Couvrir avec les autres tranches, napper du reste de béchamel et parsemer de fromage.","Cuire 15 min jusqu'à ce que le dessus soit gratiné."]);
+B('pot-au-feu','Pot-au-feu','plat','boeuf','1',6,30,210,1,2,["800 g paleron","600 g plat de côtes","2 os à moelle","6 carottes","4 navets","3 poireaux","1 branche céleri","1 oignon piqué de 3 clous de girofle","1 bouquet garni","10 grains poivre","1 c. à soupe gros sel","6 pommes de terre"],["Mettre les viandes dans un grand faitout, couvrir d'eau froide et porter à ébullition. Écumer pendant 15 min.","Ajouter l'oignon, le bouquet garni, le poivre et le sel. Laisser frémir 2 h à couvert.","Ajouter les carottes, les navets, les poireaux ficelés et le céleri. Cuire encore 1 h.","Cuire les pommes de terre à part dans un peu de bouillon. Ajouter les os à moelle 20 min avant la fin.","Servir le bouillon en entrée, puis la viande et les légumes avec gros sel, moutarde et cornichons."]);
+B('dahl-lentilles','Dahl de lentilles corail','plat','veggie','14',4,10,25,1,1,["1 oignon","2 gousses ail","3 cm gingembre frais","2 c. à soupe huile","2 c. à café curry en poudre","1 c. à café curcuma","250 g lentilles corail","400 ml lait de coco","400 g tomates concassées","400 ml eau","1 c. à café sel","1/2 citron vert (jus)","coriandre fraîche"],["Mettre l'oignon, l'ail et le gingembre dans le bol et mixer 5 s / vitesse 5.","Ajouter l'huile et faire revenir 3 min / 120°C / vitesse 1.","Ajouter le curry et le curcuma, cuire 1 min / 100°C / vitesse 1.","Ajouter les lentilles rincées, le lait de coco, les tomates, l'eau et le sel. Cuire 20 min / 100°C / sens inverse / vitesse 1, sans le bouchon.","Ajouter le jus de citron vert et la coriandre. Servir avec du riz ou des naans."]);
+B('puree-maison','Purée maison onctueuse','accomp','veggie','0',4,10,30,1,1,["1 kg pommes de terre farineuses","40 cl lait","1 c. à café sel","50 g beurre","1 pincée muscade"],["Installer le fouet sur les lames. Mettre les pommes de terre en morceaux de 3 cm, le lait et le sel dans le bol.","Cuire 28 min / 98°C / vitesse 1, jusqu'à ce que les pommes de terre soient tendres.","Ajouter le beurre et la muscade, puis fouetter 30 s / vitesse 3 (pas plus vite, sinon la purée devient élastique).","Retirer le fouet et servir aussitôt."]);
+B('moules-marinieres','Moules marinières','plat','poisson','41',4,20,10,1,2,["2 kg moules de bouchot","3 échalotes","2 gousses ail","20 cl vin blanc sec","30 g beurre","1 bouquet persil plat","poivre"],["Gratter et laver les moules, jeter celles qui sont ouvertes ou cassées.","Faire fondre les échalotes et l'ail hachés dans le beurre 3 min dans un grand faitout.","Verser le vin, porter à ébullition puis ajouter les moules.","Couvrir et cuire 6 à 8 min à feu vif en secouant le faitout, jusqu'à ce qu'elles s'ouvrent.","Parsemer de persil, poivrer et servir aussitôt avec des frites ou du pain."]);
+B('pizza-maison','Pizza maison (pâte au robot)','plat','veggie','0',2,20,12,1,1,["# Pâte","300 ml eau tiède","2 c. à soupe huile d'olive","1 sachet levure de boulanger déshydratée","500 g farine T55","1 c. à café sel","# Garniture","200 g sauce tomate","250 g mozzarella","1 c. à café origan","8 feuilles basilic"],["Mettre l'eau, l'huile et la levure dans le bol et chauffer 2 min / 37°C / vitesse 2.","Ajouter la farine et le sel, puis pétrir 2 min / mode pétrin.","Former une boule, couvrir et laisser lever 1 h dans un endroit tiède.","Préchauffer le four à 250 °C avec la plaque à l'intérieur.","Partager la pâte, l'étaler finement, garnir de sauce tomate, de mozzarella égouttée et d'origan.","Cuire 10 à 12 min jusqu'à ce que les bords soient dorés. Ajouter le basilic à la sortie du four."],"","pizzas");
+B('gateau-chocolat-fondant','Gâteau au chocolat fondant','dessert','veggie','0',6,15,25,1,1,["200 g chocolat noir pâtissier","150 g beurre","150 g sucre","4 œufs","50 g farine","1 pincée sel"],["Préchauffer le four à 180 °C et beurrer un moule de 22 cm.","Faire fondre le chocolat et le beurre au bain-marie ou au micro-ondes.","Fouetter les œufs avec le sucre et le sel jusqu'à ce que le mélange blanchisse.","Incorporer le chocolat fondu, puis la farine tamisée.","Verser dans le moule et cuire 22 min : le centre doit rester tremblotant. Laisser refroidir avant de démouler."],"Cuit la veille et gardé au frais, il devient encore plus fondant.","parts");
+B('crepes','Pâte à crêpes','dessert','veggie','0',15,10,20,1,1,["250 g farine","4 œufs","50 cl lait","1 pincée sel","2 c. à soupe sucre","50 g beurre fondu","1 c. à soupe rhum (facultatif)"],["Mettre tous les ingrédients dans le bol, en commençant par le lait et les œufs.","Mixer 20 s / vitesse 5. Racler les parois et mixer encore 10 s / vitesse 5.","Laisser reposer la pâte 1 h si possible : elle sera plus souple.","Cuire les crêpes dans une poêle chaude légèrement beurrée, environ 1 min de chaque côté."],"Sans robot : verser le lait petit à petit sur la farine et les œufs en fouettant pour éviter les grumeaux.","crêpes");
+B('mousse-chocolat','Mousse au chocolat','dessert','veggie','0',6,20,0,1,1,["200 g chocolat noir","6 œufs très frais","1 pincée sel","30 g sucre"],["Faire fondre le chocolat au bain-marie et le laisser tiédir.","Séparer les blancs des jaunes. Incorporer les jaunes un à un au chocolat.","Monter les blancs en neige ferme avec le sel, puis ajouter le sucre et fouetter encore 1 min.","Incorporer délicatement les blancs au chocolat en soulevant la masse, en trois fois.","Répartir dans des verrines et réserver au moins 4 h au réfrigérateur."],"Contient des œufs crus : à éviter pour les femmes enceintes, les jeunes enfants et les personnes fragiles.");
+B('tarte-pommes','Tarte aux pommes','dessert','veggie','4',6,25,40,1,1,["1 pâte brisée","6 pommes","40 g sucre","30 g beurre","1 sachet sucre vanillé","2 c. à soupe confiture d'abricot"],["Préchauffer le four à 180 °C. Foncer le moule avec la pâte et la piquer.","Cuire 2 pommes en morceaux avec la moitié du sucre et un peu d'eau 15 min pour obtenir une compote, puis l'étaler sur le fond.","Couper les 4 autres pommes en lamelles fines et les disposer en rosace.","Parsemer de beurre en noisettes, du reste de sucre et du sucre vanillé.","Cuire 40 min. À la sortie du four, napper de confiture d'abricot tiédie pour faire briller."],"","parts");
+B('creme-brulee','Crème brûlée','dessert','veggie','0',6,15,60,2,2,["6 jaunes d'œufs","100 g sucre","50 cl crème liquide entière","1 gousse vanille","6 c. à soupe cassonade"],["Préchauffer le four à 100 °C.","Faire chauffer la crème avec la gousse de vanille fendue et grattée, puis laisser infuser 10 min.","Mélanger les jaunes et le sucre sans faire mousser, puis verser la crème chaude en remuant.","Répartir dans des ramequins et cuire 1 h : le centre doit à peine trembler.","Laisser refroidir puis réserver 3 h au frais. Saupoudrer de cassonade et caraméliser au chalumeau ou sous le gril."]);
+B('tiramisu','Tiramisu','dessert','veggie','0',6,25,0,1,2,["3 œufs très frais","100 g sucre","250 g mascarpone","24 biscuits à la cuillère","30 cl café fort froid","2 c. à soupe amaretto (facultatif)","2 c. à soupe cacao amer"],["Séparer les blancs des jaunes. Fouetter les jaunes avec le sucre jusqu'à ce qu'ils blanchissent, puis ajouter le mascarpone.","Monter les blancs en neige ferme et les incorporer délicatement.","Mélanger le café et l'amaretto. Y tremper rapidement les biscuits.","Alterner dans un plat une couche de biscuits et une couche de crème, deux fois.","Réserver au moins 6 h au frais. Saupoudrer de cacao juste avant de servir."],"Contient des œufs crus : à éviter pour les femmes enceintes et les jeunes enfants.");
+B('cookies','Cookies aux pépites de chocolat','dessert','veggie','0',15,15,10,1,1,["125 g beurre mou","100 g sucre roux","50 g sucre blanc","1 œuf","1 sachet sucre vanillé","220 g farine","1/2 sachet levure chimique","1 pincée sel","150 g pépites de chocolat"],["Préchauffer le four à 180 °C.","Travailler le beurre mou avec les sucres jusqu'à obtenir une crème.","Ajouter l'œuf, puis la farine, la levure et le sel.","Incorporer les pépites de chocolat.","Former des boules et les espacer sur une plaque couverte de papier cuisson.","Cuire 10 min : les cookies doivent rester tendres au centre. Les laisser refroidir sur la plaque."],"","cookies");
+B('clafoutis-cerises','Clafoutis aux cerises','dessert','veggie','3',6,15,40,1,2,["500 g cerises","3 œufs","100 g sucre","80 g farine","30 cl lait","20 g beurre","1 sachet sucre vanillé","1 pincée sel"],["Préchauffer le four à 180 °C. Beurrer un plat et y répartir les cerises lavées (avec les noyaux, à la tradition).","Fouetter les œufs avec le sucre, le sucre vanillé et le sel.","Ajouter la farine puis le lait petit à petit.","Verser sur les cerises et cuire 40 min. Servir tiède."],"","parts");
+B('crumble-pommes','Crumble aux pommes','dessert','veggie','41',6,20,35,1,1,["6 pommes","1 c. à café cannelle","# Pâte à crumble","150 g farine","100 g sucre roux","100 g beurre froid","1 pincée sel"],["Préchauffer le four à 180 °C.","Éplucher les pommes, les couper en cubes et les mettre dans un plat avec la cannelle.","Sabler du bout des doigts la farine, le sucre, le sel et le beurre en dés jusqu'à obtenir de gros grumeaux.","Répartir sur les pommes et cuire 35 min jusqu'à ce que le dessus soit doré."]);
+B('riz-au-lait','Riz au lait vanillé','dessert','veggie','1',6,5,48,1,1,["1 l lait entier","120 g riz rond","100 g sucre","1 gousse vanille","1 pincée sel"],["Mettre le lait, le sucre, la vanille fendue et grattée et le sel dans le bol. Chauffer 8 min / 90°C / vitesse 1.","Ajouter le riz et cuire 40 min / 90°C / sens inverse / vitesse mijotage, sans le bouchon.","Retirer la gousse de vanille et répartir dans des ramequins. Servir tiède ou froid."]);
+B('tarte-citron-meringuee','Tarte au citron meringuée','dessert','veggie','1',8,40,30,3,2,["1 pâte sablée","# Crème au citron","3 œufs","150 g sucre","15 cl jus de citron","1 zeste citron","20 g maïzena","50 g beurre","# Meringue","3 blancs d'œufs","150 g sucre","1 pincée sel"],["Préchauffer le four à 180 °C. Foncer le moule, couvrir de papier et de légumes secs et cuire 20 min à blanc.","Chauffer le jus et le zeste de citron. Fouetter les œufs, le sucre et la maïzena, verser le jus chaud dessus.","Remettre sur feu doux en fouettant jusqu'à épaississement, puis ajouter le beurre hors du feu. Verser sur le fond de tarte.","Monter les blancs en neige avec le sel, puis ajouter le sucre petit à petit jusqu'à obtenir une meringue brillante.","Étaler la meringue sur la crème et la dorer 5 min sous le gril en surveillant. Laisser refroidir 2 h."],"","parts");
+B('banana-bread','Banana bread','dessert','veggie','0',8,15,55,1,1,["3 bananes bien mûres","2 œufs","80 g beurre fondu","100 g sucre roux","200 g farine","1 sachet levure chimique","1 c. à café cannelle","1 pincée sel","50 g noix concassées (facultatif)"],["Préchauffer le four à 180 °C et beurrer un moule à cake.","Écraser les bananes à la fourchette.","Ajouter les œufs, le beurre fondu et le sucre, bien mélanger.","Incorporer la farine, la levure, la cannelle et le sel, puis les noix.","Verser dans le moule et cuire 55 min : la lame d'un couteau doit ressortir sèche."],"Les bananes très tachées donnent le meilleur goût.","parts");
+B('galette-des-rois','Galette des rois à la frangipane','dessert','veggie','1',8,30,35,2,2,["2 pâtes feuilletées pur beurre","100 g poudre d'amandes","100 g sucre","100 g beurre mou","2 œufs","1 c. à soupe rhum (facultatif)","1 jaune d'œuf","1 fève"],["Mélanger le beurre mou et le sucre, puis ajouter les œufs, la poudre d'amandes et le rhum.","Étaler la crème sur une pâte en laissant 2 cm de bord libre. Placer la fève près du bord.","Mouiller le bord, couvrir avec la deuxième pâte et souder en appuyant bien.","Dorer au jaune d'œuf, dessiner des motifs à la pointe du couteau et réserver 30 min au frais.","Cuire 35 min à 180 °C jusqu'à ce que la galette soit bien dorée."],"","parts");
+B('bechamel','Béchamel','base','veggie','0',4,2,8,1,1,["500 ml lait","40 g farine","40 g beurre","1 pincée sel","1 pincée muscade","poivre"],["Mettre tous les ingrédients dans le bol.","Cuire 7 min / 90°C / vitesse 4.","Vérifier la consistance : si elle est trop liquide, prolonger 1 min / 90°C / vitesse 4."]);
+B('pate-brisee','Pâte brisée','base','veggie','0',1,10,0,1,1,["250 g farine","125 g beurre froid","1 pincée sel","6 cl eau froide"],["Mettre la farine, le beurre en dés et le sel dans le bol. Mixer 10 s / vitesse 6.","Ajouter l'eau et mixer 15 s / vitesse 4, jusqu'à ce que la pâte forme une boule.","Former une boule, l'emballer et la réserver 30 min au frais avant de l'étaler."],"","pâte");
+
+/* ---------- Robot : notation Thermomix → Mambo ---------- */
+const TMS=String.raw`(?:(\d+(?:[.,]\d+)?)\s*(min|sec|s)\b\s*\/\s*)?(?:(\d{2,3})\s*°\s*C?|(varoma))?\s*\/?\s*(?:(sens inverse)\s*\/\s*)?(?:vit(?:esse|\.)?\s*(\d+(?:[.,]5)?(?:\s*-\s*\d+(?:[.,]5)?)?|mijotage|turbo)|(mode pétrin|pétrin|épi))(?:\s*\/\s*(sens inverse))?`;
+const isRobot=r=>r._rb??=(r.steps||[]).some(s=>new RegExp(TMS,'i').test(s));
+function fmtRobot(g,mode){
+  const o=[];
+  if(g[0])o.push(num(g[0])+' '+(/^min/i.test(g[1])?'min':'s'));
+  if(g[3])o.push(mode==='mambo'?'120 °C vapeur':'Varoma');
+  else if(g[2]){const t=+g[2];o.push(mode==='mambo'&&t>120?'120 °C (max)':t+' °C')}
+  if(g[4]||g[7])o.push('sens inverse');
+  if(g[6])o.push(mode==='mambo'?'pétrissage':'mode pétrin');
+  else if(g[5]){const v=g[5].toLowerCase().replace(/\s+/g,'');o.push(v==='mijotage'?(mode==='mambo'?'vit. 1 lente':'vit. mijotage'):v==='turbo'?'Turbo':'vit. '+num(v))}
+  return o.join(' · ');
+}
+const stepText=s=>esc(s).replace(new RegExp(TMS,'gi'),(m,...g)=>(m.match(/^\s*/)[0])+`<span class="rb">${I('robot','rbi')}${esc(fmtRobot(g,S.robot))}</span>`);
+const stepPlain=s=>String(s).replace(new RegExp(TMS,'gi'),(m,...g)=>(m.match(/^\s*/)[0])+'['+fmtRobot(g,S.robot)+']');
+
+/* ---------- Ingrédients ---------- */
+const UNIT=String.raw`(kg|g|mg|l|dl|cl|ml|cm|c\.?\s*à\s*s(?:oupe|\.)?|c\.?\s*à\s*c(?:afé|\.)?|cuill?(?:ère|\.)?s?\s*à\s*(?:soupe|café)|càs|càc|cs|cc|pincées?|sachets?|tranches?|gousses?|brins?|feuilles?|boîtes?|bottes?|branches?|verres?|tasses?|pots?|cubes?|poignées?|filets?|morceaux?|noix|zestes?)(?=[\s.]|$)\.?\s*`;
+const QTY=String.raw`^(\d+\s+\d+\/\d+|\d+\/\d+|\d+(?:[.,]\d+)?|[½¼¾⅓⅔])\s*(?:(?:à|-)\s*\d+(?:[.,]\d+)?\s*)?`;
+const FR={'½':.5,'¼':.25,'¾':.75,'⅓':1/3,'⅔':2/3};
+function parseQ(s){s=s.trim();if(FR[s])return FR[s];let m=s.match(/^(\d+)\s+(\d+)\/(\d+)$/);if(m)return +m[1]+m[2]/m[3];m=s.match(/^(\d+)\/(\d+)$/);if(m)return m[1]/m[2];return parseFloat(s.replace(',','.'))}
+function parseIng(line){
+  let l=String(line).replace(/^[\s\-•*·–]+/,'').trim();
+  if(/^#/.test(l))return{h:1,n:l.replace(/^#+\s*/,'')};
+  const m=l.match(new RegExp(QTY+'(?:'+UNIT+')?(?:de |d\'|d’|des )?(.*)$','i'));
+  if(!m||!m[1])return{q:null,u:'',n:l};
+  let u=(m[2]||'').toLowerCase().replace(/\.$/,'');
+  if(/^(cs|càs|c\.?\s*à\s*s|cuill?)/.test(u)&&!/caf|c\.?\s*à\s*c|càc/.test(u))u='c. à soupe';
+  if(/^(cc|càc|c\.?\s*à\s*c)|café/.test(u))u='c. à café';
+  return{q:parseQ(m[1]),u,n:(m[3]||'').trim()||l};
+}
+function frac(v){const w=Math.floor(v+1e-9),r=v-w;let g='',W=w;if(r>=.875)W++;else if(r>=.6)g='¾';else if(r>=.4)g='½';else if(r>=.2)g='¼';return(W?String(W):'')+g||'¼'}
+function fmtQ(q,u,f){
+  let v=q*f,U=u;
+  if(U==='kg'&&v<1){v*=1000;U='g'}else if(U==='g'&&v>=1000){v/=1000;U='kg'}
+  if(U==='ml'&&v>=1000){v/=1000;U='l'}else if(U==='l'&&v<1){v*=100;U='cl'}else if(U==='cl'&&v>=100){v/=100;U='l'}
+  let s;
+  if(U==='g'||U==='ml'||U==='mg')s=v<20?Math.round(v*2)/2:v<100?Math.round(v/5)*5:Math.round(v/10)*10;
+  else if(U==='kg'||U==='l')s=Math.round(v*100)/100;
+  else if(U==='cl'||U==='dl'||U==='cm')s=Math.max(.5,Math.round(v*2)/2);
+  else s=frac(v>=5?Math.round(v*2)/2:Math.max(.25,Math.round(v*4)/4));
+  return num(s)+(U?' '+U:'');
+}
+const STOP=new Set(['de','des','du','les','la','le','pour','avec','une','bien','frais','fraiche','gros','petits','petit','belle','tres']);
+function keyOf(name){const w=norm(name).replace(/\(.*?\)/g,' ').split(/[^a-z]+/).filter(x=>x.length>=3&&!STOP.has(x))[0];return w?w.replace(/(es|s|x)$/,''):''}
+
+function durations(s){
+  const re=/(\d+)\s*(?:heures?|h)(?![a-zà-ÿ])(?:\s*(\d{2}))?|(\d+)(?:\s*(?:à|-)\s*\d+)?\s*min(?:utes?)?(?![a-zà-ÿ])/gi;const out=[];let m;
+  while((m=re.exec(s))){const v=m[1]?(+m[1]*60+(+m[2]||0)):+m[3];if(v>0&&!out.includes(v))out.push(v)}
+  return out.slice(0,3);
+}
+const fmtTime=m=>{m=+m||0;if(!m)return'—';if(m<60)return m+' min';const h=Math.floor(m/60),r=m%60;return h+' h'+(r?' '+String(r).padStart(2,'0'):'')};
+const total=r=>(+r.prep||0)+(+r.cook||0);
+
+/* ---------- État ---------- */
+const S={uid:null,db:null,store:'loading',mine:{},meta:{},robot:lsGet('robot')||'mambo',q:'',src:'all',cat:null,prot:null,sea:null,bud:null,time:null,robotOnly:false,sort:'saison',serv:{},checked:{},view:'',cur:null,stepId:null,si:-1,timers:[],catY:0,sample:null,fridge:[],basics:true,aiIdeas:[]};
+try{S.fridge=JSON.parse(lsGet('fridge')||'[]')}catch(e){}
+const all=()=>[...BASE,...Object.values(S.mine)];
+const get=id=>BASE.find(r=>r.id===id)||S.mine[id];
+const servOf=r=>S.serv[r.id]||r.serv||4;
+const factor=r=>servOf(r)/(r.serv||4);
+const rating=id=>(S.meta[id]||{}).rating||0;
+const inSeason=r=>(r.seasons||[]).includes(NOW);
+
+/* ---------- Stockage ---------- */
+function setSync(){const el=$('#sync');const t={cloud:['Enregistré dans ton compte','#ffc21a'],local:['Enregistré sur ce téléphone','#f4a7c3'],loading:['Chargement…','#999']}[S.store]||['','#999'];el.style.setProperty('--sync',t[1]);el.title=t[0];el.querySelector('span').textContent=t[0]}
+function saveLocal(){try{localStorage.setItem('rtop.data',JSON.stringify({mine:S.mine,meta:S.meta}))}catch(e){}}
+function useLocal(){if(S.store==='cloud')return;S.store='local';try{const d=JSON.parse(localStorage.getItem('rtop.data')||'{}');S.mine={};for(const[k,v]of Object.entries(d.mine||{}))S.mine[k]={...v,src:'mine'};S.meta=d.meta||{}}catch(e){}setSync();refresh()}
+const clean=o=>{const{src,_rb,...x}=o;return x};
+async function write(docId,data){
+  if(S.store==='cloud'){try{await S.db.doc(`data/users/${S.uid}/${docId}`).set(clean(data))}catch(e){toast("L'enregistrement a échoué, réessaie.")}}
+  else saveLocal();
+}
+async function removeDoc(docId){if(S.store==='cloud'){try{await S.db.doc(`data/users/${S.uid}/${docId}`).delete()}catch(e){toast('La suppression a échoué.')}}else saveLocal()}
+function saveMeta(id,patch){const m={...(S.meta[id]||{}),...patch,kind:'m',rid:id};S.meta[id]=m;write('m-'+id,m)}
+function saveRecipe(o){S.mine[o.id]={...o,src:'mine'};write(o.id,{...o,kind:'r'})}
+async function initDB(){
+  if(!window.claude||!window.claude.use){useLocal();return}
+  const to=setTimeout(useLocal,10000);
+  try{
+    const db=await claude.use('db'),user=await claude.use('user');
+    if(!db||!user)throw 0;
+    const uid=await user.id();if(!uid)throw 0;
+    S.db=db;S.uid=uid;
+    db.collection(`data/users/${uid}`).onSnapshot(snap=>{
+      clearTimeout(to);const mine={},meta={};
+      for(const d of snap.docs){const x=d.data();if(x.kind==='r')mine[d.id]={...x,id:d.id,src:'mine'};else if(x.kind==='m')meta[x.rid]=x}
+      S.mine=mine;S.meta=meta;S.store='cloud';setSync();refresh();
+    },()=>{clearTimeout(to);useLocal()});
+  }catch(e){clearTimeout(to);useLocal()}
+}
+function refresh(){
+  if(S.view==='cat')updateGrid();
+  else if(S.view==='rec'){const a=document.activeElement;if(!(a&&a.id==='pnote'))renderRecipe(S.cur,true)}
+  else if(S.view==='frigo')renderFrigoResults();
+}
+
+/* ---------- Petits composants ---------- */
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2600)}
+function ask(msg,ok){return new Promise(res=>{modal.innerHTML=`<div class="mc" role="dialog" aria-modal="true"><p>${esc(msg)}</p><div class="mca"><button class="btn" data-m="0">Annuler</button><button class="btn tom" data-m="1">${esc(ok)}</button></div></div>`;modal.hidden=false;modal.onclick=e=>{const b=e.target.closest('[data-m]');if(!b&&e.target!==modal)return;modal.hidden=true;res(b?.dataset.m==='1')};modal.querySelector('[data-m="1"]').focus()})}
+const starsHTML=(id,v)=>`<div class="stars" role="group" aria-label="Ma note">${[1,2,3,4,5].map(n=>`<button data-star="${n}" data-id="${esc(id)}" aria-label="${n} sur 5" class="${n<=v?'on':''}">★</button>`).join('')}</div>`;
+function card(r){
+  const m=S.meta[r.id]||{},[cl,col]=CATS[r.cat]||CATS.plat,rt=m.rating||0;
+  return `<article class="card"><a class="ct" href="#r-${esc(r.id)}" style="--c:${col}" tabindex="-1" aria-hidden="true">${art(r.cat)}<span class="tt">${fmtTime(total(r))}</span></a>
+<div class="cb"><h3><a href="#r-${esc(r.id)}">${esc(r.title)}</a></h3><p class="cm">${esc(cl)} · ${esc(PROT[r.prot]||'')} · ${BUD[r.bud]||'€'}</p>
+<div class="cf">${rt?`<span class="st" aria-label="Ma note ${rt} sur 5">${'★'.repeat(rt)}</span>`:''}${inSeason(r)?'<span class="tag s">De saison</span>':''}${isRobot(r)?'<span class="tag r">Robot</span>':''}${r.src==='mine'?'<span class="tag m">Ma recette</span>':''}</div></div>
+<button class="fav" data-fav="${esc(r.id)}" aria-pressed="${!!m.fav}" aria-label="Favori">${I('heart')}</button></article>`;
+}
+
+/* ---------- Catalogue ---------- */
+const FILTERS=()=>`
+<div class="fbar"><div class="seg" role="group" aria-label="Origine">${[['all','Tout'],['base','Classiques'],['mine','Mes recettes'],['fav','Favoris']].map(([k,l])=>`<button data-f="src:${k}">${l}</button>`).join('')}</div>
+<label style="display:flex;gap:8px;align-items:center;font-weight:700">Trier <select class="sel" id="sort">${[['saison','De saison d\'abord'],['note','Ma note'],['total','Temps total'],['prep','Temps de préparation'],['budget','Budget'],['nom','Nom'],['recent','Ajoutées récemment']].map(([k,l])=>`<option value="${k}" ${S.sort===k?'selected':''}>${l}</option>`).join('')}</select></label></div>
+<div class="chips" role="group" aria-label="Catégorie"><b>Type</b>${Object.entries(CATS).map(([k,[l,c]])=>`<button class="chip" data-f="cat:${k}" style="--c:${c}"><i></i>${esc(l)}</button>`).join('')}</div>
+<div class="chips" role="group" aria-label="Viande ou poisson"><b>Base</b><button class="chip" data-f="prot:viandes">Viandes</button>${Object.entries(PROT).map(([k,l])=>`<button class="chip" data-f="prot:${k}">${l}</button>`).join('')}</div>
+<div class="chips" role="group" aria-label="Saison, temps et budget"><b>Filtres</b><button class="chip" data-f="sea:now">De saison (${SEAS[NOW]})</button>${[1,2,3,4].filter(s=>s!==NOW).map(s=>`<button class="chip" data-f="sea:${s}">${SEAS[s]}</button>`).join('')}<button class="chip" data-f="time:30">≤ 30 min</button><button class="chip" data-f="time:60">≤ 1 h</button>${[1,2,3].map(b=>`<button class="chip" data-f="bud:${b}">${BUD[b]} ${BUDL[b]}</button>`).join('')}<button class="chip" data-f="robot:1">Robot cuiseur</button></div>`;
+function renderCatalogue(){
+  S.view='cat';
+  app.innerHTML=`<section class="hero"><div class="wrap hg"><div><h1>Ce soir, on cuisine quoi&nbsp;?</h1><p>${BASE.length} grands classiques et tes propres recettes, sans pub, au bon nombre de portions, réglages Mambo inclus.</p></div>${art('plat','hart')}<div class="sr"><input id="q" type="search" placeholder="Une recette, un ingrédient…" aria-label="Rechercher" value="${esc(S.q)}"><a class="btn sun" href="#frigo">Que faire avec mon frigo&nbsp;?</a></div></div></section>
+<section class="wrap fl" id="fl">${FILTERS()}</section>
+<section class="wrap" id="seaS"><div class="sth"><h2>De saison ${SADJ[NOW]}</h2><button class="lnk" data-f="sea:now">Tout voir</button></div><div class="row" id="seaRow"></div></section>
+<section class="wrap"><div class="sth"><h2 id="gT">Toutes les recettes</h2><span id="cnt"></span></div><p class="mk">Catalogue de base : classiques parmi les plus plébiscités des grands sites français, textes réécrits. Note-les toi-même avec les étoiles.</p><div class="grid" id="grid"></div></section>`;
+  $('#q').addEventListener('input',e=>{S.q=e.target.value;updateGrid()});
+  $('#sort').addEventListener('change',e=>{S.sort=e.target.value;updateGrid()});
+  updateGrid();
+}
+const isOn=(k,v)=>k==='src'?S.src===v:k==='cat'?S.cat===v:k==='prot'?S.prot===v:k==='sea'?String(S.sea)===v:k==='bud'?String(S.bud)===v:k==='time'?String(S.time)===v:k==='robot'?S.robotOnly:false;
+function sorter(a,b){
+  const t=(a.title||'').localeCompare(b.title||'','fr');
+  switch(S.sort){
+    case'note':return rating(b.id)-rating(a.id)||t;
+    case'total':return total(a)-total(b)||t;
+    case'prep':return(+a.prep||0)-(+b.prep||0)||t;
+    case'budget':return(a.bud||1)-(b.bud||1)||total(a)-total(b);
+    case'nom':return t;
+    case'recent':return(b.created||0)-(a.created||0)||t;
+    default:return(inSeason(b)-inSeason(a))||rating(b.id)-rating(a.id)||t;
+  }
+}
+function filtered(){
+  const words=norm(S.q).split(/\s+/).filter(Boolean);
+  return all().filter(r=>{
+    const m=S.meta[r.id]||{};
+    if(S.src==='base'&&r.src!=='base'||S.src==='mine'&&r.src!=='mine'||S.src==='fav'&&!m.fav)return false;
+    if(S.cat&&r.cat!==S.cat)return false;
+    if(S.prot&&(S.prot==='viandes'?!MEAT.includes(r.prot):r.prot!==S.prot))return false;
+    if(S.sea&&!(r.seasons||[]).includes(S.sea==='now'?NOW:+S.sea))return false;
+    if(S.bud&&(r.bud||1)!==+S.bud)return false;
+    if(S.time&&total(r)>+S.time)return false;
+    if(S.robotOnly&&!isRobot(r))return false;
+    if(words.length){const h=norm(r.title+' '+(r.ing||[]).join(' '));if(!words.every(w=>h.includes(w)))return false}
+    return true}).sort(sorter);
+}
+function updateGrid(){
+  if(S.view!=='cat')return;
+  $$('[data-f]').forEach(b=>{const[k,v]=b.dataset.f.split(':');b.setAttribute('aria-pressed',String(isOn(k,v)))});
+  const list=filtered(),any=S.cat||S.prot||S.sea||S.bud||S.time||S.robotOnly||S.q.trim()||S.src!=='all';
+  $('#seaS').hidden=!!any;
+  if(!any)$('#seaRow').innerHTML=all().filter(inSeason).sort((a,b)=>rating(b.id)-rating(a.id)||(a.bud||1)-(b.bud||1)).slice(0,12).map(card).join('');
+  $('#gT').textContent={all:any?'Résultats':'Toutes les recettes',base:'Classiques',mine:'Mes recettes',fav:'Mes favoris'}[S.src];
+  $('#cnt').textContent=list.length+(list.length>1?' recettes':' recette');
+  $('#grid').innerHTML=list.map(card).join('')||`<div class="empty">${S.src==='mine'&&!Object.keys(S.mine).length?'<p>Tu n\'as pas encore ajouté de recette.</p><a class="btn sun" href="#importer">Ajouter ma première recette</a>':S.src==='fav'?'<p>Aucun favori pour l\'instant : touche le cœur d\'une recette.</p>':'<p>Aucune recette ne correspond. Retire un filtre ou essaie l\'outil frigo.</p>'}</div>`;
+}
+
+/* ---------- Fiche recette ---------- */
+const MNOTE=`<p class="mnote">${I('robot')}<span>Réglages convertis pour le <b>Cecotec Mambo</b> (10 vitesses, 37 à 120 °C) depuis la notation Thermomix. « Vitesse mijotage » devient la vitesse 1 et le Varoma une cuisson vapeur à 120 °C. Ce sont des équivalences approchées, à ajuster à l'œil.</span></p>`;
+const robotSeg=()=>`<div class="seg" role="group" aria-label="Réglages pour">${[['mambo','Mambo'],['thermomix','Thermomix']].map(([k,l])=>`<button data-robot="${k}" aria-pressed="${S.robot===k}">${l}</button>`).join('')}</div>`;
+function porHTML(r){
+  const n=servOf(r),pre=(r.yu||'pers.')==='pers.'?[1,2,4,6,8,10]:[...new Set([Math.max(1,Math.round(r.serv/2)),r.serv,r.serv*2,r.serv*3])];
+  return `<div class="por"><button data-d="-1" aria-label="Une portion de moins">−</button><output aria-live="polite">${n}</output><span>${esc(r.yu||'pers.')}</span><button data-d="1" aria-label="Une portion de plus">+</button></div><div class="pre">${pre.map(p=>`<button data-sv="${p}" aria-pressed="${n===p}">${p}</button>`).join('')}${n!==r.serv?`<button data-sv="${r.serv}">Origine (${r.serv})</button>`:''}</div>`;
+}
+function ingHTML(r,idx){
+  const f=factor(r),ck=S.checked[r.id]||(S.checked[r.id]=new Set());
+  return `<ul class="ings">${(r.ing||[]).map((l,i)=>{const p=parseIng(l);if(idx&&!idx.includes(i))return'';if(p.h)return idx?'':`<li class="ih">${esc(p.n)}</li>`;const q=p.q!=null&&!isNaN(p.q)?fmtQ(p.q,p.u,f):'';return `<li><label><input type="checkbox" data-ck="${i}" ${ck.has(i)?'checked':''}><span><b>${esc(q)}</b>${esc(p.n)}</span></label></li>`}).join('')}</ul>`;
+}
+const timerBtns=(s,r,i)=>{const d=durations(s);return d.length?`<div class="tbs">${d.map(m=>`<button class="tbtn" data-timer="${m}" data-lab="${esc(r.title+' · étape '+(i+1))}">${I('timer')} Minuteur ${fmtTime(m)}</button>`).join('')}</div>`:''};
+const stepsHTML=r=>(r.steps||[]).map((s,i)=>`<li><span class="n">${i+1}</span><div><p>${stepText(s)}</p>${timerBtns(s,r,i)}</div></li>`).join('');
+function sourceHTML(r){
+  if(r.src==='base')return `Classique de la cuisine familiale, parmi les recettes les plus plébiscitées des grands sites français, texte réécrit pour Recettes Top. <a href="https://www.marmiton.org/recettes/recherche.aspx?aqt=${encodeURIComponent(r.title)}" target="_blank" rel="noopener">Voir les avis sur Marmiton ↗</a>`;
+  let h='';try{if(r.url&&/^https:\/\//.test(r.url))h=` · Source : <a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(new URL(r.url).hostname.replace(/^www\./,''))}</a>`}catch(e){}
+  return (r.ai?'Idée proposée par Claude':'Ajoutée par toi')+(r.created?' le '+new Date(r.created).toLocaleDateString('fr-FR'):'')+h;
+}
+function renderRecipe(id,keep){
+  const r=get(id);
+  if(!r){app.innerHTML=`<div class="wrap empty"><p>Recette introuvable.</p><a class="btn sun" href="#">Retour au catalogue</a></div>`;S.view='';return}
+  S.view='rec';S.cur=id;
+  const[cl,col]=CATS[r.cat]||CATS.plat,m=S.meta[id]||{},rb=isRobot(r),mine=r.src==='mine';
+  const seas=(r.seasons||[]).length?r.seasons.map(s=>SEAS[s]).join(', '):'Toute l\'année';
+  app.innerHTML=`<section class="rh" style="--c:${col}"><div class="wrap"><a class="back" href="#">${I('back')} Catalogue</a>
+<div class="rhg"><div><p class="kick">${esc(cl)} · ${esc(PROT[r.prot]||'')} · ${esc(seas)}${mine?' · Ma recette':''}</p><h1>${esc(r.title)}</h1>
+<ul class="facts"><li>Préparation<b>${fmtTime(r.prep)}</b></li><li>Cuisson<b>${fmtTime(r.cook)}</b></li><li>Total<b>${fmtTime(total(r))}</b></li><li>Budget<b>${BUD[r.bud]||'€'}</b></li><li>Difficulté<b>${DIFF[r.diff]||'Facile'}</b></li></ul>
+<div class="acts"><button class="btn aub" data-a="steps">${I('play')} Pas à pas</button>${starsHTML(id,m.rating||0)}<button class="btn ic" data-fav="${esc(id)}" aria-pressed="${!!m.fav}" aria-label="Favori">${I('heart')}</button><button class="btn" data-a="copy">${I('copy')} Copier</button><button class="btn" data-a="edit">${I('edit')} ${mine?'Modifier':'Ma version'}</button>${mine?`<button class="btn ic" data-a="del" aria-label="Supprimer">${I('trash')}</button>`:''}</div></div>${art(r.cat,'rart')}</div></div></section>
+<div class="wrap rbody"><aside class="ingc"><h2>Ingrédients</h2><div id="porw">${porHTML(r)}</div><div id="ingl">${ingHTML(r)}</div></aside>
+<div><div class="sh"><h2>Préparation</h2>${rb?robotSeg():''}</div><div id="mn">${rb&&S.robot==='mambo'?MNOTE:''}</div><ol class="steps" id="stl">${stepsHTML(r)}</ol>
+${r.tips?`<div class="tips"><h3>Astuce</h3><p>${esc(r.tips)}</p></div>`:''}
+<label class="pnote"><span>Mes notes perso</span><textarea id="pnote" placeholder="Ex. : un peu moins de sucre, 5 min de cuisson en plus…">${esc(m.note||'')}</textarea></label>
+<p class="src">${sourceHTML(r)}</p></div></div>`;
+  $('#pnote').addEventListener('change',e=>{saveMeta(id,{note:e.target.value});toast('Note enregistrée')});
+}
+function setServ(r,n){
+  n=Math.max(1,Math.min(60,Math.round(n)));S.serv[r.id]=n;
+  if(S.view==='rec'&&S.cur===r.id){$('#porw').innerHTML=porHTML(r);$('#ingl').innerHTML=ingHTML(r)}
+  if(!stepEl.hidden)renderStep();
+  if(!sheet.hidden)openSheet();
+}
+function recipeText(r){
+  const f=factor(r),L=[r.title,`Pour ${servOf(r)} ${r.yu||'pers.'} · préparation ${fmtTime(r.prep)} · cuisson ${fmtTime(r.cook)}`,'','INGRÉDIENTS'];
+  for(const l of r.ing){const p=parseIng(l);L.push(p.h?'\n'+p.n:'- '+(p.q!=null&&!isNaN(p.q)?fmtQ(p.q,p.u,f)+' ':'')+p.n)}
+  L.push('','PRÉPARATION');r.steps.forEach((s,i)=>L.push(`${i+1}. ${stepPlain(s)}`));
+  if(r.tips)L.push('','Astuce : '+r.tips);return L.join('\n');
+}
+
+/* ---------- Pas à pas ---------- */
+function matchIngs(r,s){const t=norm(s);return(r.ing||[]).map((l,i)=>{const p=parseIng(l);if(p.h)return-1;const k=keyOf(p.n);return k.length>=3&&t.includes(k)?i:-1}).filter(i=>i>=0)}
+async function wake(){try{S.wl=await navigator.wakeLock?.request('screen')}catch(e){}}
+function openStep(id){S.stepId=id;S.si=-1;stepEl.hidden=false;document.body.classList.add('stepping');document.body.style.overflow='hidden';renderStep();wake()}
+function closeStep(){stepEl.hidden=true;sheet.hidden=true;document.body.classList.remove('stepping');document.body.style.overflow='';try{S.wl?.release()}catch(e){}S.wl=null;if(S.view==='rec')renderRecipe(S.cur,true)}
+function renderStep(){
+  const r=get(S.stepId);if(!r)return closeStep();
+  const n=r.steps.length,i=S.si;let body;
+  if(i<0)body=`<p class="eyb">Avant de commencer</p><h2 style="font-size:clamp(26px,5vw,38px);margin-bottom:6px">Prépare tes ingrédients</h2>${porHTML(r)}${ingHTML(r)}`;
+  else if(i>=n)body=`<div style="text-align:center;padding-top:6vh"><p class="eyb">C'est prêt</p><h2 style="font-size:clamp(34px,7vw,56px);margin-bottom:22px">Bon appétit&nbsp;!</h2><p>Ta note pour cette recette :</p>${starsHTML(r.id,rating(r.id))}<p style="margin-top:26px"><button class="ingb" data-a="sxclose">Revenir à la recette</button></p></div>`;
+  else{const s=r.steps[i],idx=matchIngs(r,s);body=`<p class="eyb">Étape ${i+1} sur ${n}</p><p class="big">${stepText(s)}</p>${timerBtns(s,r,i)}${idx.length?`<div class="here"><h3>Dans cette étape</h3>${ingHTML(r,idx)}</div>`:''}`}
+  stepEl.innerHTML=`<div class="sxh"><button class="ib" data-a="sxclose" aria-label="Quitter le pas à pas">${I('x')}</button><div class="ti"><small>${esc(r.title)}</small><b>${i<0?'Mise en place':i>=n?'Terminé':`Étape ${i+1} / ${n}`}</b></div><button class="ingb" data-a="ingr">${I('list')} Ingrédients</button></div>
+<div class="prog"><i style="width:${Math.max(0,Math.min(100,(i+1)/n*100))}%"></i></div>
+<div class="sxm"><div>${body}</div></div>
+${i>=n?'':`<div class="sxf"><button class="pv" data-a="prev" ${i<0?'disabled':''}>${I('back')} Précédent</button><button class="nx" data-a="next">${i<0?'Commencer':i===n-1?'Terminer':'Suivant'} ${I('next')}</button></div>`}`;
+  stepEl.querySelector('.sxm').scrollTop=0;
+}
+function go(d){const r=get(S.stepId);S.si=Math.max(-1,Math.min(r.steps.length,S.si+d));renderStep()}
+function openSheet(){const r=get(S.stepId||S.cur);sheet.innerHTML=`<div class="shc" role="dialog" aria-label="Ingrédients"><div class="shh"><h2>Ingrédients</h2><button class="ib" data-a="shclose" aria-label="Fermer">${I('x')}</button></div><p class="hint">Pour ${servOf(r)} ${esc(r.yu||'pers.')} · coche au fur et à mesure</p>${ingHTML(r)}</div>`;sheet.hidden=false;sheet.querySelector('[data-a=shclose]').focus()}
+let tx=null;
+stepEl.addEventListener('touchstart',e=>{tx=e.touches[0].clientX},{passive:true});
+stepEl.addEventListener('touchend',e=>{if(tx==null)return;const dx=e.changedTouches[0].clientX-tx;tx=null;if(Math.abs(dx)>70&&sheet.hidden)go(dx<0?1:-1)});
+sheet.addEventListener('click',e=>{if(e.target===sheet)sheet.hidden=true});
+document.addEventListener('keydown',e=>{
+  if(!modal.hidden)return;
+  if(!sheet.hidden&&e.key==='Escape'){sheet.hidden=true;return}
+  if(stepEl.hidden)return;
+  if(e.key==='ArrowRight')go(1);else if(e.key==='ArrowLeft')go(-1);else if(e.key==='Escape')closeStep();
+});
+
+/* ---------- Minuteurs ---------- */
+function ensureAudio(){try{S.ac=S.ac||new(window.AudioContext||window.webkitAudioContext)();S.ac.resume?.()}catch(e){}}
+function beep(){try{const a=S.ac;if(!a)return;for(let k=0;k<3;k++){const o=a.createOscillator(),g=a.createGain();o.frequency.value=880;o.connect(g);g.connect(a.destination);const t=a.currentTime+k*.35;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.35,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.28);o.start(t);o.stop(t+.3)}}catch(e){}}
+function startTimer(min,label){ensureAudio();S.timers.push({id:'t'+Date.now()+Math.random().toString(36).slice(2,5),label,end:Date.now()+min*60000,left:min*60000,paused:false,done:false});tick();toast('Minuteur lancé : '+fmtTime(min))}
+function tick(){
+  const now=Date.now(),box=$('#timers');
+  for(const t of S.timers){if(!t.paused&&!t.done){t.left=t.end-now;if(t.left<=0){t.left=0;t.done=true;beep();try{navigator.vibrate?.([300,150,300,150,300])}catch(e){}toast('Minuteur terminé : '+t.label);let k=0;t.iv=setInterval(()=>{if(!S.timers.includes(t)||++k>6)return clearInterval(t.iv);beep()},2500)}}}
+  for(const el of $$('.tm',box))if(!S.timers.find(t=>t.id===el.dataset.t))el.remove();
+  for(const t of S.timers){
+    let el=box.querySelector(`[data-t="${t.id}"]`);
+    if(!el){el=document.createElement('div');el.className='tm';el.dataset.t=t.id;el.innerHTML=`<span class="tl"></span><b></b><button data-tp="${t.id}" aria-label="Pause"></button><button data-tx="${t.id}" aria-label="Arrêter">${I('x')}</button>`;el.querySelector('.tl').textContent=t.label;box.append(el)}
+    const s=Math.ceil(t.left/1000);el.querySelector('b').textContent=t.done?'Prêt !':String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+    el.classList.toggle('done',t.done);const p=el.querySelector('[data-tp]');p.hidden=t.done;const ic=t.paused?'play':'pause';if(p.dataset.ic!==ic){p.dataset.ic=ic;p.innerHTML=I(ic);p.setAttribute('aria-label',t.paused?'Reprendre':'Pause')}
+  }
+}
+setInterval(()=>{if(S.timers.length)tick()},500);
+
+/* ---------- Formulaire ---------- */
+function renderForm(d){
+  S.view='form';
+  const editing=d&&d.id&&S.mine[d.id];
+  d=d||{title:'',serv:4,yu:'pers.',cat:'plat',prot:'veggie',seasons:[],prep:'',cook:'',diff:1,bud:1,ing:[],steps:[],tips:'',url:''};
+  const opt=(o,v)=>Object.entries(o).map(([k,l])=>`<option value="${k}" ${String(v)===k?'selected':''}>${esc(Array.isArray(l)?l[0]:l)}</option>`).join('');
+  app.innerHTML=`<section class="ph"><div class="wrap"><a class="back" href="${editing?'#r-'+esc(d.id):'#'}">${I('back')} Retour</a><h1>${editing?'Modifier la recette':'Vérifier et enregistrer'}</h1><p>${d.fromImport?'Voici la recette remise au propre. Relis, corrige si besoin, puis enregistre-la dans ton catalogue.':'Remplis les champs : les quantités s\'adapteront ensuite au nombre de portions.'}</p></div></section>
+<form class="wrap form" id="rf" novalidate>
+<label>Titre<input id="f-title" required value="${esc(d.title)}" placeholder="Ex. : Gratin de courge"></label>
+<div class="g3"><label>Portions<input id="f-serv" type="number" min="1" max="60" value="${esc(d.serv||4)}"></label><label>Unité<input id="f-yu" value="${esc(d.yu||'pers.')}" placeholder="pers., parts, cookies…"></label><label>Préparation (min)<input id="f-prep" type="number" min="0" value="${esc(d.prep)}"></label><label>Cuisson (min)<input id="f-cook" type="number" min="0" value="${esc(d.cook)}"></label></div>
+<div class="g3"><label>Type<select id="f-cat">${opt(CATS,d.cat)}</select></label><label>Base<select id="f-prot">${opt(PROT,d.prot)}</select></label><label>Budget<select id="f-bud">${opt({1:'€ Bon marché',2:'€€ Moyen',3:'€€€ Plus cher'},d.bud||1)}</select></label><label>Difficulté<select id="f-diff">${opt({1:'Facile',2:'Moyen',3:'Élaboré'},d.diff||1)}</select></label></div>
+<div class="fs"><span>Saisons <span class="hint">(aucune = toute l'année)</span></span><div class="chk">${[1,2,3,4].map(s=>`<label><input type="checkbox" name="sea" value="${s}" ${(d.seasons||[]).includes(s)?'checked':''}>${SEAS[s]}</label>`).join('')}</div></div>
+<label>Ingrédients<span class="hint">Une ligne par ingrédient : « 200 g farine », « 3 œufs », « 2 c. à soupe huile d'olive ». Une ligne commençant par # crée un sous-titre.</span><textarea id="f-ing">${esc((d.ing||[]).join('\n'))}</textarea></label>
+<label>Étapes<span class="hint">Une étape par ligne. Les réglages robot du type « 5 min / 100°C / vitesse 1 » sont reconnus et convertis pour le Mambo.</span><textarea id="f-steps" style="min-height:260px">${esc((d.steps||[]).join('\n'))}</textarea></label>
+<label>Astuce<textarea id="f-tips" style="min-height:80px">${esc(d.tips||'')}</textarea></label>
+<label>Adresse de la source<input id="f-url" type="url" value="${esc(d.url||'')}" placeholder="https://…"></label>
+<p id="f-err" class="hint" style="color:var(--tom)" aria-live="polite"></p>
+<div class="bt"><button class="btn tom" type="submit">${I('check')} Enregistrer</button><a class="btn ghost" href="${editing?'#r-'+esc(d.id):'#'}">Annuler</a></div></form>`;
+  $('#rf').addEventListener('submit',e=>{
+    e.preventDefault();
+    const v=id=>$('#'+id).value.trim(),lines=id=>$('#'+id).value.split('\n').map(x=>x.trim()).filter(Boolean);
+    const o={title:v('f-title'),serv:Math.max(1,+v('f-serv')||4),yu:v('f-yu')||'pers.',prep:+v('f-prep')||0,cook:+v('f-cook')||0,cat:v('f-cat'),prot:v('f-prot'),bud:+v('f-bud')||1,diff:+v('f-diff')||1,seasons:$$('input[name=sea]:checked').map(x=>+x.value),ing:lines('f-ing'),steps:lines('f-steps').map(s=>s.replace(/^(?:[ée]tape\s*\d+\s*[:.\-]?\s*|\d+\s*[.)]\s+)/i,'')),tips:v('f-tips'),url:v('f-url')};
+    if(!o.title||!o.ing.length||!o.steps.length){$('#f-err').textContent='Il faut au moins un titre, un ingrédient et une étape.';return}
+    o.id=editing?d.id:'u'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+    o.created=editing?(d.created||Date.now()):Date.now();o.updated=Date.now();if(d.ai)o.ai=true;
+    saveRecipe(o);toast(editing?'Recette mise à jour':'Recette ajoutée à ton catalogue');location.hash='r-'+o.id;
+  });
+}
+
+/* ---------- Import ---------- */
+const AIP=txt=>`Tu extrais une recette de cuisine depuis le texte brut copié d'une page web (qui contient publicités, menus, commentaires, anecdotes…). Ne garde que la recette elle-même, sans rien inventer.
+Réponds UNIQUEMENT avec un objet JSON :
+{"title":string,"servings":number,"yieldUnit":"pers." ou une unité comme "parts" ou "cookies","category":"apero"|"entree"|"soupe"|"plat"|"accomp"|"dessert"|"base","protein":"boeuf"|"porc"|"volaille"|"agneau"|"veau"|"poisson"|"veggie","seasons":[nombres, 1=hiver 2=printemps 3=été 4=automne, vide si toute l'année],"prep":minutes,"cook":minutes,"difficulty":1|2|3,"budget":1|2|3,"ingredients":[string],"steps":[string],"tips":string}
+Règles :
+- ingredients : une ligne par ingrédient, au format « quantité unité nom » (ex. "200 g farine", "2 c. à soupe huile d'olive", "3 œufs", "sel, poivre"). Les sous-parties en ligne commençant par "# " (ex. "# Pâte").
+- steps : une étape par élément, sans numéro, en français, phrases claires et complètes.
+- Si la recette est pour Thermomix ou un robot cuiseur, écris chaque réglage exactement ainsi : "durée / température / sens inverse / vitesse" (ex. "5 min / 100°C / sens inverse / vitesse 1", "10 s / vitesse 7", "2 min / mode pétrin", "vitesse mijotage", "Varoma").
+- budget : 1 bon marché, 2 moyen, 3 cher. Si une valeur manque, mets une estimation prudente.
+- Si le texte ne contient aucune recette, réponds {"error":"explication courte"}.
+Texte :
+"""
+${txt}
+"""`;
+async function askJSON(prompt){
+  try{return await S.sample.json(prompt,{modelTier:'default'})}
+  catch(e){if(e&&e.code)throw e;const r=await S.sample(prompt,{modelTier:'default'});const m=String(r.text||'').match(/[\[{][\s\S]*[\]}]/);if(!m)throw{code:'parse'};return JSON.parse(m[0])}
+}
+function fromAI(o,url){
+  const n=x=>Math.max(0,Math.round(+x||0));
+  return{title:String(o.title||'').trim(),serv:Math.max(1,n(o.servings)||4),yu:String(o.yieldUnit||'pers.'),cat:CATS[o.category]?o.category:'plat',prot:PROT[o.protein]?o.protein:'veggie',seasons:(Array.isArray(o.seasons)?o.seasons:[]).map(Number).filter(s=>s>=1&&s<=4),prep:n(o.prep),cook:n(o.cook),diff:[1,2,3].includes(+o.difficulty)?+o.difficulty:1,bud:[1,2,3].includes(+o.budget)?+o.budget:1,ing:(o.ingredients||[]).map(String),steps:(o.steps||[]).map(String),tips:String(o.tips||''),url:url||'',fromImport:true};
+}
+const JUNK=/(publicit|cookie|partager|imprimer|newsletter|abonne|commentaire|connexion|inscri|pinterest|facebook|instagram|whatsapp|twitter|ajouter (à|a) |voir (aussi|plus|la recette)|recettes? (similaire|associ)|j'aime|signaler|©|sponsoris|vid[ée]o|lire la suite|accueil|menu|rechercher|t[ée]l[ée]charger|application|votez|noter cette|envoyer|mentions l[ée]gales|politique|^avis|\bavis\b.*\d|note :|sur \d+ avis)/i;
+function guessCat(t){t=norm(t);if(/(soupe|veloute|potage|gaspacho|minestrone)/.test(t))return'soupe';if(/(gateau|tarte aux? (pomme|poire|citron|chocolat|fraise|abricot)|cookie|mousse au chocolat|creme brulee|crepe|muffin|brownie|clafoutis|crumble|tiramisu|biscuit|flan|glace|sorbet|compote|fondant|moelleux|madeleine|cheesecake|panna cotta|riz au lait|galette des rois)/.test(t))return'dessert';if(/(aperitif|tapenade|houmous|hummus|dip|tapas|toast|amuse|guacamole)/.test(t))return'apero';if(/(salade|terrine|verrine|tartare|carpaccio|oeufs mimosa)/.test(t))return'entree';if(/(puree|gratin dauphinois|riz pilaf|frites|legumes rotis|poelee de)/.test(t))return'accomp';if(/(sauce|pate brisee|pate feuilletee|bechamel|mayonnaise|vinaigrette|pate a |pesto)/.test(t))return'base';return'plat'}
+function guessProt(t){t=norm(t);const R=[['poisson',/(saumon|thon|cabillaud|colin|merlu|crevette|moule|poisson|sardine|lieu |truite|dorade|saint-jacques|crabe|calamar|anchois|maquereau)/],['volaille',/(poulet|dinde|canard|volaille|pintade|caille)/],['veau',/\bveau\b/],['agneau',/(agneau|mouton)/],['boeuf',/(boeuf|steak|bavette|paleron|hache)/],['porc',/(porc|lardon|jambon|saucisse|chorizo|bacon|pancetta|guanciale|poitrine fumee|filet mignon)/]];for(const[k,re]of R)if(re.test(t))return k;return'veggie'}
+function localParse(txt,url){
+  const lines=txt.split(/\r?\n/).map(l=>l.replace(/\s+/g,' ').trim()).filter(l=>l&&l.length<700);
+  const iI=lines.findIndex(l=>/^ingr[ée]dients?\b/i.test(l));
+  const sI=lines.findIndex((l,k)=>k>iI&&/^(pr[ée]paration|[ée]tapes?|instructions|m[ée]thode|r[ée]alisation|d[ée]roul[ée])\b/i.test(l)&&l.length<40);
+  const head=lines.slice(0,iI>0?iI:12).filter(l=>!JUNK.test(l)&&l.length>3&&l.length<100&&!/^\d/.test(l)&&!/^(recettes?|cuisine|entr[ée]es?|plats?|desserts?)$/i.test(l));
+  let title=(head[0]||'Ma recette').replace(/\s[-|–]\s.*$/,'').replace(/^recette\s+(?:de la |de l'|du |des |de |d')/i,'');title=title.charAt(0).toUpperCase()+title.slice(1);
+  const serv=+((txt.match(/(\d+)\s*(personnes?|pers\b|portions?|parts?|couverts?)/i)||[])[1])||4;
+  const grab=lab=>{const m=txt.match(new RegExp(lab+String.raw`\s*:?\s*(?:(\d+)\s*h\s*)?(\d+)?\s*(?:min)?`,'i'));return m?((+m[1]||0)*60+(+m[2]||0)):0};
+  const qre=/^[\d½¼¾⅓]/;let ing=[],steps=[],tips='';
+  if(iI>=0){
+    const seg=lines.slice(iI+1,sI>iI?sI:undefined).filter(l=>!JUNK.test(l)&&!/^ustensiles?/i.test(l));
+    for(const l of seg){if(sI<0&&l.length>90)break;if(qre.test(l)||l.length<60)ing.push(l)}
+    const rest=sI>iI?lines.slice(sI+1):lines.slice(iI+1+ing.length);
+    for(const l of rest){if(/^(astuce|conseil|le conseil|note)\b/i.test(l)){tips='…';continue}if(/^(bon app[ée]tit|commentaires?|avis|recettes|vous aimerez|[àa] d[ée]couvrir)/i.test(l))break;if(JUNK.test(l))continue;const s=l.replace(/^(?:[ée]tape\s*\d+\s*[:.\-]?\s*|\d+\s*[.)\-]\s+)/i,'').trim();if(s.length<12)continue;if(tips==='…'){tips=s;continue}steps.push(s)}
+  }else{
+    for(const l of lines){if(JUNK.test(l))continue;if(qre.test(l)&&l.length<80)ing.push(l);else if(l.length>40)steps.push(l.replace(/^\d+\s*[.)]\s+/,''))}
+  }
+  if(tips==='…')tips='';
+  const blob=title+' '+ing.join(' ');
+  return{title,serv,yu:'pers.',cat:guessCat(title),prot:guessCat(title)==='dessert'?'veggie':guessProt(blob),seasons:[],prep:grab('pr[ée]paration'),cook:grab('cuisson'),diff:1,bud:1,ing,steps,tips,url:url||'',fromImport:true};
+}
+function renderImport(){
+  S.view='imp';
+  app.innerHTML=`<section class="ph"><div class="wrap"><a class="back" href="#">${I('back')} Catalogue</a><h1>Ajouter une recette</h1><p>Colle le texte d'une page de recette : l'appli enlève pubs, menus et commentaires, puis la remet au propre dans ton catalogue.</p></div></section>
+<div class="wrap form imp">
+<div class="how"><h2>Depuis un site de recettes</h2><ol><li>Ouvre la recette dans ton navigateur.</li><li>Sélectionne tout le texte (appui long puis « Tout sélectionner », ou Ctrl+A) et copie.</li><li>Colle-le ci-dessous, puis touche « Nettoyer avec Claude ».</li></ol><p class="hint">Par sécurité, l'appli ne peut pas ouvrir une adresse web elle-même : le copier-coller est le passage obligé. Tu peux aussi coller une recette tapée ou recopiée d'un livre.</p></div>
+<label>Adresse de la page (facultatif, gardée comme source)<input id="i-url" type="url" placeholder="https://…"></label>
+<label>Texte de la recette<textarea id="i-txt" placeholder="Colle ici tout le texte de la page…"></textarea></label>
+<div class="bt"><button class="btn tom" id="i-ai" ${S.sample?'':'hidden'}>${I('spark')} Nettoyer avec Claude</button><button class="btn" id="i-loc">Analyse rapide</button><a class="btn ghost" href="#nouvelle">Saisir à la main</a></div>
+<p id="i-st" class="hint" aria-live="polite">${S.sample?'':'L\'analyse rapide fonctionne sans connexion à Claude ; vérifie bien le résultat.'}</p></div>`;
+  const st=$('#i-st'),txt=()=>$('#i-txt').value,url=()=>$('#i-url').value.trim();
+  $('#i-loc').onclick=()=>{if(!txt().trim()){st.textContent='Colle d\'abord le texte de la recette.';return}const d=localParse(txt(),url());if(!d.ing.length&&!d.steps.length){st.textContent='Je n\'ai pas trouvé d\'ingrédients ni d\'étapes : essaie avec Claude ou saisis à la main.';return}S.draft=d;location.hash='nouvelle'};
+  $('#i-ai').onclick=async e=>{
+    if(!txt().trim()){st.textContent='Colle d\'abord le texte de la recette.';return}
+    const b=e.currentTarget;b.disabled=true;st.textContent='Claude lit la page et remet la recette au propre…';
+    try{const o=await askJSON(AIP(txt().slice(0,24000)));if(o&&o.error){st.textContent='Pas de recette trouvée : '+o.error;return}S.draft=fromAI(o||{},url());location.hash='nouvelle'}
+    catch(err){if(err?.code==='not_granted'){b.hidden=true;st.textContent='Accès à Claude non autorisé : utilise l\'analyse rapide.'}else if(err?.code==='rate_limited')st.textContent='Trop de demandes d\'un coup, réessaie dans une minute.';else st.textContent='Ça n\'a pas marché. Réessaie, ou utilise l\'analyse rapide.'}
+    finally{b.disabled=false}
+  };
+}
+
+/* ---------- Mon frigo ---------- */
+const BASICS=['sel','poivre','huile','beurre','farine','sucre','eau','lait','oeuf','ail','oignon','moutarde','vinaigre','bouillon','herbes','muscade','levure','thym','laurier','persil'];
+function frigoScore(r){
+  const keys=(r.ing||[]).map(l=>parseIng(l)).filter(p=>!p.h).map(p=>({n:p.n,k:keyOf(p.n),nn:norm(p.n)}));
+  const mine=S.fridge.map(f=>({f,k:keyOf(f)||norm(f)}));
+  const have=new Set(),used=[];
+  for(const m of mine){let hit=false;keys.forEach((x,i)=>{if(m.k&&(x.nn.includes(m.k)||x.k===m.k)){have.add(i);hit=true}});if(hit)used.push(m.f)}
+  const basic=x=>S.basics&&BASICS.some(b=>x.k===b||x.nn.startsWith(b)||x.nn.startsWith('sel,'));
+  const missing=keys.filter((x,i)=>!have.has(i)&&!basic(x)).map(x=>x.n);
+  const cover=keys.length?(keys.length-missing.length)/keys.length:0;
+  return{used,missing,cover,score:used.length*2+cover*3+(inSeason(r)?1.2:0)+rating(r.id)*.2};
+}
+function renderFrigo(){
+  S.view='frigo';
+  app.innerHTML=`<section class="ph"><div class="wrap"><a class="back" href="#">${I('back')} Catalogue</a><h1>Que faire avec mon frigo&nbsp;?</h1><p>Indique ce que tu as sous la main : les recettes qui en utilisent le plus remontent, celles de saison en priorité.</p></div></section>
+<div class="wrap form fridge">
+<form class="fin" id="ff"><input id="fi" placeholder="Ex. : poireau, lardons, crème…" aria-label="Ajouter un ingrédient" autocomplete="off"><button class="btn aub" type="submit">${I('plus')} Ajouter</button></form>
+<div class="mine-ing" id="fl2"></div>
+<div><p class="hint" style="margin-bottom:8px">De saison ${SADJ[NOW]} : touche pour ajouter</p><div class="chips">${SEASONAL[NOW].map(x=>`<button class="chip" data-add="${esc(x)}">${esc(x)}</button>`).join('')}</div></div>
+<label class="chk" style="font-weight:600"><label><input type="checkbox" id="fb" ${S.basics?'checked':''}>J'ai les basiques (sel, poivre, huile, beurre, farine, sucre, lait, œufs, ail, oignon…)</label></label>
+<div class="sth" style="margin:6px 0 0"><h2>Recettes possibles</h2><span id="fc"></span></div>
+<div class="res" id="fr"></div>
+<div class="ai" id="fai" ${S.sample?'':'hidden'}><h2>Pas d'inspiration&nbsp;?</h2><p style="margin:0;color:#ead9e6">Claude invente des recettes de saison avec tes ingrédients. Tu peux enregistrer celles qui te plaisent.</p><div class="bt"><button class="btn sun" id="fgo">${I('spark')} Proposer 3 idées</button></div><p id="fst" class="hint" style="color:#ead9e6" aria-live="polite"></p><div id="fideas" style="display:grid;gap:10px"></div></div>
+</div>`;
+  $('#ff').addEventListener('submit',e=>{e.preventDefault();const v=$('#fi').value;v.split(/[,;]+/).map(x=>x.trim()).filter(Boolean).forEach(addFridge);$('#fi').value='';$('#fi').focus()});
+  $('#fb').addEventListener('change',e=>{S.basics=e.target.checked;renderFrigoResults()});
+  $('#fgo').addEventListener('click',aiIdeas);
+  renderFrigoResults();renderIdeas();
+}
+function addFridge(x){x=x.toLowerCase();if(!S.fridge.some(f=>norm(f)===norm(x)))S.fridge.push(x);lsSet('fridge',JSON.stringify(S.fridge));renderFrigoResults()}
+function renderFrigoResults(){
+  if(S.view!=='frigo')return;
+  $('#fl2').innerHTML=S.fridge.length?S.fridge.map((f,i)=>`<button data-rm="${i}" aria-label="Retirer ${esc(f)}">${esc(f)} ${I('x')}</button>`).join('')+`<button data-rm="all" style="background:var(--soft);color:var(--ink)">Tout effacer</button>`:'<span class="hint">Aucun ingrédient pour l\'instant.</span>';
+  $$('[data-add]').forEach(b=>b.setAttribute('aria-pressed',String(S.fridge.some(f=>norm(f)===norm(b.dataset.add)))));
+  if(!S.fridge.length){$('#fr').innerHTML='<p class="hint">Ajoute au moins un ingrédient pour voir les recettes possibles.</p>';$('#fc').textContent='';return}
+  const list=all().map(r=>({r,...frigoScore(r)})).filter(x=>x.used.length).sort((a,b)=>b.score-a.score).slice(0,24);
+  $('#fc').textContent=list.length+' trouvée'+(list.length>1?'s':'');
+  $('#fr').innerHTML=list.map(({r,used,missing,cover})=>{const[cl,col]=CATS[r.cat]||CATS.plat;return `<article class="ri"><div class="sw" style="--c:${col}">${art(r.cat)}</div><div><h3><a href="#r-${esc(r.id)}">${esc(r.title)}</a></h3><p class="ok">Avec : <b>${esc(used.join(', '))}</b></p><p>${missing.length?'Il manque : '+esc(missing.slice(0,5).join(', '))+(missing.length>5?'…':''):'Tu as tout !'}</p><p>${esc(cl)} · ${fmtTime(total(r))} · ${BUD[r.bud]||'€'}${inSeason(r)?' · de saison':''}</p></div><div class="pct">${Math.round(cover*100)}%<small>des ingrédients</small></div></article>`}).join('')||'<p class="hint">Aucune recette du catalogue n\'utilise ces ingrédients. Demande des idées à Claude ci-dessous.</p>';
+}
+async function aiIdeas(){
+  const st=$('#fst'),b=$('#fgo');
+  if(!S.fridge.length){st.textContent='Ajoute d\'abord quelques ingrédients.';return}
+  b.disabled=true;st.textContent='Claude réfléchit à des recettes…';
+  const p=`Propose 3 recettes de cuisine familiale françaises ou du monde, réalistes et bien éprouvées, qui utilisent au mieux ces ingrédients : ${S.fridge.join(', ')}. On est en ${SEAS[NOW].toLowerCase()} en France : privilégie les produits de saison. On suppose disponibles sel, poivre, huile, beurre, farine, sucre, lait, œufs, ail, oignon. Varie les types (au moins un plat).
+Réponds UNIQUEMENT avec un tableau JSON de 3 objets :
+[{"title":string,"pitch":"une phrase qui donne envie","servings":4,"category":"apero"|"entree"|"soupe"|"plat"|"accomp"|"dessert","protein":"boeuf"|"porc"|"volaille"|"agneau"|"veau"|"poisson"|"veggie","seasons":[1-4],"prep":minutes,"cook":minutes,"difficulty":1|2|3,"budget":1|2|3,"ingredients":["200 g farine",…],"steps":["…"],"tips":string}]
+Ingrédients au format « quantité unité nom », étapes claires sans numéro, en français.`;
+  try{const o=await askJSON(p);S.aiIdeas=(Array.isArray(o)?o:o?.recipes||[]).slice(0,3).map(x=>({...fromAI(x),pitch:String(x.pitch||''),fromImport:false,ai:true}));st.textContent=S.aiIdeas.length?'':'Pas d\'idée cette fois, réessaie.';renderIdeas()}
+  catch(err){if(err?.code==='not_granted'){$('#fai').hidden=true}else st.textContent=err?.code==='rate_limited'?'Trop de demandes, réessaie dans une minute.':'Ça n\'a pas marché, réessaie.'}
+  finally{b.disabled=false}
+}
+function renderIdeas(){
+  const box=$('#fideas');if(!box)return;
+  box.innerHTML=S.aiIdeas.map((d,i)=>`<div class="aic"><h3>${esc(d.title)}</h3><p>${esc(d.pitch)}</p><p>${esc((CATS[d.cat]||CATS.plat)[0])} · ${fmtTime(d.prep+d.cook)} · ${BUD[d.bud]} · ${d.ing.length} ingrédients</p><button class="btn sun" data-idea="${i}">${I('check')} Voir et enregistrer</button></div>`).join('');
+}
+
+/* ---------- Routeur et événements ---------- */
+function route(){
+  const h=decodeURIComponent(location.hash.slice(1)),prev=S.view;
+  if(prev==='cat')S.catY=scrollY;
+  if(!stepEl.hidden&&!h.startsWith('r-'))closeStep();
+  $$('[data-nav]').forEach(a=>a.removeAttribute('aria-current'));
+  if(h.startsWith('r-'))renderRecipe(h.slice(2));
+  else if(h==='importer'){renderImport();$('[data-nav=add]').setAttribute('aria-current','page')}
+  else if(h==='frigo'){renderFrigo();$('[data-nav=frigo]').setAttribute('aria-current','page')}
+  else if(h==='nouvelle'){renderForm(S.draft);S.draft=null;$('[data-nav=add]').setAttribute('aria-current','page')}
+  else if(h.startsWith('modifier-'))renderForm(S.mine[h.slice(9)]);
+  else{renderCatalogue();$('[data-nav=cat]').setAttribute('aria-current','page')}
+  if(S.view==='cat'&&prev!=='cat')scrollTo(0,S.catY);else if(S.view!=='cat')scrollTo(0,0);
+}
+addEventListener('hashchange',route);
+document.addEventListener('change',e=>{
+  const c=e.target.closest('[data-ck]');if(!c)return;
+  const id=!stepEl.hidden?S.stepId:S.cur,set=S.checked[id]||(S.checked[id]=new Set()),i=+c.dataset.ck;
+  c.checked?set.add(i):set.delete(i);$$(`[data-ck="${i}"]`).forEach(x=>x.checked=c.checked);
+});
+document.addEventListener('click',async e=>{
+  const t=e.target.closest('button,[data-f]');if(!t||t.closest('#modal'))return;
+  const d=t.dataset,ctx=get(!stepEl.hidden?S.stepId:S.cur);
+  if(d.f){const[k,v]=d.f.split(':');if(k==='src')S.src=v;else if(k==='robot')S.robotOnly=!S.robotOnly;else S[k]=S[k]===v?null:v;if(t.classList.contains('lnk'))S.sea='now';updateGrid();return}
+  if(d.fav){e.preventDefault();const fav=!(S.meta[d.fav]||{}).fav;saveMeta(d.fav,{fav});$$('[data-fav]').forEach(b=>{if(b.dataset.fav===d.fav)b.setAttribute('aria-pressed',String(fav))});toast(fav?'Ajoutée aux favoris':'Retirée des favoris');if(S.view==='cat'&&S.src==='fav')updateGrid();return}
+  if(d.star){const v=rating(d.id)===+d.star?0:+d.star;saveMeta(d.id,{rating:v});$$('.stars [data-star]').forEach(b=>{if(b.dataset.id===d.id)b.classList.toggle('on',+b.dataset.star<=v)});toast(v?`Ta note : ${v}/5`:'Note retirée');return}
+  if(d.d&&ctx){setServ(ctx,servOf(ctx)+ +d.d);return}
+  if(d.sv&&ctx){setServ(ctx,+d.sv);return}
+  if(d.robot){S.robot=d.robot;lsSet('robot',d.robot);$$('[data-robot]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.robot===S.robot)));if(S.view==='rec'){const r=get(S.cur);$('#stl').innerHTML=stepsHTML(r);$('#mn').innerHTML=S.robot==='mambo'?MNOTE:''}if(!stepEl.hidden)renderStep();return}
+  if(d.timer){startTimer(+d.timer,d.lab||'Minuteur');return}
+  if(d.tp){const tm=S.timers.find(x=>x.id===d.tp);if(tm){if(tm.paused){tm.end=Date.now()+tm.left;tm.paused=false}else tm.paused=true;tick()}return}
+  if(d.tx){const tm=S.timers.find(x=>x.id===d.tx);if(tm)clearInterval(tm.iv);S.timers=S.timers.filter(x=>x.id!==d.tx);tick();return}
+  if(d.add!==undefined){if(S.fridge.some(f=>norm(f)===norm(d.add))){S.fridge=S.fridge.filter(f=>norm(f)!==norm(d.add));lsSet('fridge',JSON.stringify(S.fridge));renderFrigoResults()}else addFridge(d.add);return}
+  if(d.rm!==undefined){S.fridge=d.rm==='all'?[]:S.fridge.filter((_,i)=>i!==+d.rm);lsSet('fridge',JSON.stringify(S.fridge));renderFrigoResults();return}
+  if(d.idea!==undefined){S.draft={...S.aiIdeas[+d.idea],fromImport:true};location.hash='nouvelle';return}
+  switch(d.a){
+    case'steps':openStep(S.cur);break;
+    case'next':go(1);break;case'prev':go(-1);break;
+    case'sxclose':closeStep();break;
+    case'ingr':openSheet();break;case'shclose':sheet.hidden=true;break;
+    case'copy':try{await navigator.clipboard.writeText(recipeText(ctx));toast('Recette copiée, prête à coller')}catch(err){toast('Copie impossible ici')}break;
+    case'edit':if(ctx.src==='mine')location.hash='modifier-'+ctx.id;else{const{id,src,_rb,...c}=ctx;S.draft={...c,title:ctx.title+' (ma version)'};location.hash='nouvelle'}break;
+    case'del':if(await ask(`Supprimer « ${ctx.title} » de ton catalogue ?`,'Supprimer')){const id=ctx.id;delete S.mine[id];delete S.meta[id];removeDoc(id);removeDoc('m-'+id);toast('Recette supprimée');location.hash=''}break;
+  }
+});
+
+setSync();route();initDB();
+(async()=>{if(!window.claude||!window.claude.use)return;try{const s=await claude.use('sample');if(s){S.sample=s;const b=$('#i-ai');if(b)b.hidden=false;const f=$('#fai');if(f)f.hidden=false;const st=$('#i-st');if(st&&S.view==='imp')st.textContent=''}}catch(e){}})();
+}
+</script>
+<script>if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{});try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}});</script>
+</body>
+</html>
