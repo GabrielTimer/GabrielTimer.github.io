@@ -296,8 +296,8 @@ p{ margin:0; }
 .panel.raised{ box-shadow:var(--shadow-1); }
 .panel.tight{ padding:14px; }
 .panel + .panel{ margin-top:14px; }
-.panel-head{ display:flex; align-items:center; gap:10px; margin-bottom:14px; }
-.panel-head h2,.panel-head h3{ flex:1; min-width:0; }
+.panel-head{ display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-bottom:14px; }
+.panel-head h2,.panel-head h3{ flex:1 1 9em; min-width:0; overflow-wrap:anywhere; }
 .section{ margin-top:28px; }
 .section-title{ display:flex; align-items:center; gap:10px; margin-bottom:12px; font-size:var(--fs-lg); font-weight:800; }
 .section-title .spacer{ flex:1; }
@@ -718,8 +718,9 @@ dialog.sheet.full .lib-results.grid{ grid-template-columns:repeat(auto-fill,minm
 /* =========================================================
    Suivi : objectifs, questionnaires, notes
    ========================================================= */
-.suivi-grid{ display:grid; gap:16px; }
-@media (min-width:1000px){ .suivi-grid{ grid-template-columns:1fr 1fr; align-items:start; } }
+.suivi-grid{ display:grid; grid-template-columns:minmax(0,1fr); gap:16px; }
+@media (min-width:1000px){ .suivi-grid{ grid-template-columns:repeat(2, minmax(0,1fr)); align-items:start; } }
+.suivi-grid .chip{ white-space:normal; max-width:100%; text-align:left; }
 .suivi-grid > .panel + .panel{ margin-top:0; }
 .sv-list{ display:flex; flex-direction:column; }
 .sv-row{ display:flex; align-items:center; gap:12px; padding:10px 0; border-top:1px solid var(--line); }
