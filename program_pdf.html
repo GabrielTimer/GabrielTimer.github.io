@@ -701,10 +701,10 @@ sessionStorage.getItem("programme_pdf")
 
 );
 
-if(!data){
+if(!data || !Array.isArray(data.exercices) || !data.exercices.length){
 
 document.body.innerHTML=
-"<h1>Aucun programme reçu.</h1>";
+'<main style="max-width:460px;margin:15vh auto;padding:24px;text-align:center;font-family:system-ui,sans-serif"><h1>Aucun programme à imprimer</h1><p>Ouvrez un programme, puis touchez « Fiche PDF ».</p><p><a href="/index.html" style="display:inline-block;padding:14px 22px;border-radius:12px;background:#0F7A8E;color:#fff;text-decoration:none;font-weight:700">Retour à l\'accueil</a></p></main>';
 
 throw new Error("programme_pdf absent");
 

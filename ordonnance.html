@@ -27,17 +27,17 @@
   .or-head .or-titre{ display:block; font-size:14.5pt; color:#3A5862; margin-top:2px; }
   .or-num{ display:flex; flex-wrap:wrap; gap:2px 22px; font-size:12.5pt; color:#5B747C; margin-top:6px; }
   .or-num b{ font-weight:600; color:#17323C; }
-  .or-rule{ height:3px; margin:14px 0 0; border-radius:2px; background:linear-gradient(90deg, #138FA6, #8FD0DB 70%, transparent); }
+  .or-rule{ height:3px; margin:14px 0 0; border-radius:2px; background:linear-gradient(90deg, #0F7A8E, #8FD0DB 70%, transparent); }
   .or-date{ text-align:right; margin:20px 0 0; font-size:14pt; }
   .or-title{ text-align:center; margin:18px 0 20px; font-size:17pt; font-weight:700; letter-spacing:.32em; text-transform:uppercase; color:#0B6E80; }
   .or-pat{ display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1fr); gap:6px 22px; padding:12px 18px 14px; border-radius:10px; background:#F1F7F8; border:1px solid #DCE9EC; margin-bottom:26px; }
   .or-pat label{ display:flex; flex-direction:column; gap:2px; font-size:11pt; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:#5B747C; }
   .or-pat input{ width:100%; box-sizing:border-box; border:0; border-bottom:1.5px solid transparent; background:transparent; font:inherit; font-size:15pt; letter-spacing:0; text-transform:none; font-weight:600; color:#17323C; padding:1px 0; min-width:0; }
   .or-pat input::placeholder{ color:#A9BEC3; font-weight:400; }
-  .or-pat input:focus{ outline:none; border-bottom-color:#138FA6; }
+  .or-pat input:focus{ outline:none; border-bottom-color:#0F7A8E; }
   .or-pat .nom input{ text-transform:uppercase; }
   .or-presc{ flex:1; min-height:95mm; white-space:pre-wrap; font-size:14.5pt; line-height:1.75; padding:2px 0 2px 18px; border-left:3px solid #BFE3E9; }
-  .or-presc:focus, .or-presc:focus-visible{ outline:none; box-shadow:none; border-left-color:#138FA6; }
+  .or-presc:focus, .or-presc:focus-visible{ outline:none; box-shadow:none; border-left-color:#0F7A8E; }
   .or-presc:empty::before{ content:attr(data-ph); color:#A9BEC3; }
   .or-sign{ margin:22px 0 0 auto; width:min(50%, 85mm); text-align:center; font-size:14.5pt; }
   .or-sign small{ display:block; font-size:11pt; letter-spacing:.08em; text-transform:uppercase; color:#5B747C; }
@@ -236,7 +236,7 @@ p{ margin:0; }
 <p style="font-size:14.5pt;color:#3A5862">${esc(c.titre || KINE.titre)}</p>
 <p style="font-size:12.5pt;color:#5B747C;margin-top:4pt">${nums}</p>
 </td></tr></table>
-<p style="border-bottom:2.25pt solid #138FA6;margin:10pt 0 0;font-size:2pt">&nbsp;</p>
+<p style="border-bottom:2.25pt solid #0F7A8E;margin:10pt 0 0;font-size:2pt">&nbsp;</p>
 <p style="text-align:right;margin:16pt 0 0;font-size:14pt">${esc(dateTexte())}</p>
 <p style="text-align:center;margin:16pt 0 16pt;font-size:17pt;font-weight:bold;letter-spacing:4pt;color:#0B6E80">ORDONNANCE</p>
 <table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;background:#F1F7F8;border:1pt solid #DCE9EC"><tr>

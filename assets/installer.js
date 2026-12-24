@@ -154,8 +154,9 @@ export function ouvrirInstallation(cle){
   return s;
 }
 
-/** Bandeau + ouverture automatique (une fois par jour au plus) sur l'accueil du patient. */
-export function proposerInstallation(cle, conteneur){
+/** Bandeau + ouverture automatique (une fois par jour au plus) sur l'accueil du patient.
+    ouvrir = false : bandeau seul (patient qui n'a pas encore fait sa première séance). */
+export function proposerInstallation(cle, conteneur, { ouvrir = true } = {}){
   if(estInstallee() || store.get("gt_install_ok")) return;
   style();
   preparerIOS(cle);
@@ -168,7 +169,7 @@ export function proposerInstallation(cle, conteneur){
     conteneur.prepend(b);
   }
   const vu = Number(store.get("gt_install_vu", 0)) || 0;
-  if(Date.now() - vu > 20 * 3600 * 1000) setTimeout(() => { if(!document.querySelector("dialog[open]")) ouvrirInstallation(cle); }, 900);
+  if(ouvrir && Date.now() - vu > 20 * 3600 * 1000) setTimeout(() => { if(!document.querySelector("dialog[open]")) ouvrirInstallation(cle); }, 900);
 }
 
 /** Écran « code d'accès » dans l'application installée : coller le lien ou le code copié. */

@@ -15,25 +15,25 @@
   .tools .spacer{ flex:1; }
   .sheet-a4{ width:min(100% - 24px, 210mm); margin:20px auto 60px; background:#fff; color:#14303A; padding:16mm 15mm; box-shadow:var(--shadow-2); border-radius:6px; font-size:10.5pt; line-height:1.5; }
   .sheet-a4 h1{ font-size:17pt; margin:0; color:#0B6E80; }
-  .sheet-a4 h2{ font-size:11.5pt; margin:18px 0 8px; padding-bottom:4px; border-bottom:1.5px solid #138FA6; color:#0B6E80; letter-spacing:.01em; }
-  .hd{ display:flex; gap:14px; align-items:flex-start; justify-content:space-between; border-bottom:2.5px solid #138FA6; padding-bottom:12px; margin-bottom:14px; }
+  .sheet-a4 h2{ font-size:11.5pt; margin:18px 0 8px; padding-bottom:4px; border-bottom:1.5px solid #0F7A8E; color:#0B6E80; letter-spacing:.01em; }
+  .hd{ display:flex; gap:14px; align-items:flex-start; justify-content:space-between; border-bottom:2.5px solid #0F7A8E; padding-bottom:12px; margin-bottom:14px; }
   .hd .who{ display:flex; gap:12px; align-items:center; }
   .hd img{ width:60px; height:60px; object-fit:contain; border-radius:50%; flex:none; }
   .hd .coord{ text-align:right; font-size:9pt; color:#47616B; white-space:pre-line; }
   .meta{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:6px; }
   .meta div{ background:#EEF6F7; border-radius:6px; padding:6px 10px; }
-  .meta b{ display:block; font-size:8.5pt; color:#6F878F; font-weight:600; }
+  .meta b{ display:block; font-size:8.5pt; color:#566B73; font-weight:600; }
   table{ width:100%; border-collapse:collapse; font-size:9.8pt; }
-  th{ text-align:left; font-size:8.5pt; color:#6F878F; font-weight:700; border-bottom:1px solid #C9D9DD; padding:4px 6px; }
+  th{ text-align:left; font-size:8.5pt; color:#566B73; font-weight:700; border-bottom:1px solid #C9D9DD; padding:4px 6px; }
   td{ border-bottom:1px solid #E3EDEF; padding:5px 6px; vertical-align:top; }
   td.n{ font-variant-numeric:tabular-nums; white-space:nowrap; }
   .good{ color:#23885A; font-weight:700; } .bad{ color:#C93A3A; font-weight:700; }
   .chart svg{ width:100%; height:auto; }
-  .quote{ border-left:3px solid #138FA6; padding:3px 10px; margin:6px 0; color:#47616B; background:none; }
+  .quote{ border-left:3px solid #0F7A8E; padding:3px 10px; margin:6px 0; color:#47616B; background:none; }
   .concl{ min-height:70px; border:1px dashed #9FB6BC; border-radius:6px; padding:8px 10px; white-space:pre-wrap; }
   .concl:empty::before{ content:attr(data-ph); color:#9FB6BC; }
   .sign{ margin-top:22px; display:flex; justify-content:space-between; font-size:9.5pt; }
-  .muted{ color:#6F878F; }
+  .muted{ color:#566B73; }
   .opt-hidden{ display:none; }
   @media print{
     @page{ size:A4; margin:12mm; }
@@ -90,11 +90,11 @@ function evaSVG(){
   const W = 640, H = 170, pl = 28, pr = 10, pt = 10, pb = 24;
   const x = i => pl + i * (W - pl - pr) / (evaPts.length - 1), y = v => pt + (10 - v) / 10 * (H - pt - pb);
   let g = "";
-  for(let v = 0; v <= 10; v += 2) g += `<line x1="${pl}" x2="${W - pr}" y1="${y(v)}" y2="${y(v)}" stroke="#E3EDEF"/><text x="${pl - 6}" y="${y(v) + 3.5}" font-size="9" text-anchor="end" fill="#6F878F">${v}</text>`;
+  for(let v = 0; v <= 10; v += 2) g += `<line x1="${pl}" x2="${W - pr}" y1="${y(v)}" y2="${y(v)}" stroke="#E3EDEF"/><text x="${pl - 6}" y="${y(v) + 3.5}" font-size="9" text-anchor="end" fill="#566B73">${v}</text>`;
   const d = evaPts.map((s, i) => `${i ? "L" : "M"}${x(i).toFixed(1)} ${y(Number(s.eva)).toFixed(1)}`).join(" ");
   const step = Math.ceil(evaPts.length / 10);
-  const lab = evaPts.map((s, i) => i % step === 0 || i === evaPts.length - 1 ? `<text x="${x(i)}" y="${H - 6}" font-size="9" text-anchor="${i === 0 ? "start" : i === evaPts.length - 1 ? "end" : "middle"}" fill="#6F878F">${esc(fmtShortDate(s.dateValidation))}</text>` : "").join("");
-  return `<div class="chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Évolution de la douleur">${g}<path d="${d}" fill="none" stroke="#138FA6" stroke-width="2.2" stroke-linejoin="round"/>${evaPts.map((s, i) => `<circle cx="${x(i)}" cy="${y(Number(s.eva))}" r="3" fill="#138FA6"/>`).join("")}${lab}</svg></div>`;
+  const lab = evaPts.map((s, i) => i % step === 0 || i === evaPts.length - 1 ? `<text x="${x(i)}" y="${H - 6}" font-size="9" text-anchor="${i === 0 ? "start" : i === evaPts.length - 1 ? "end" : "middle"}" fill="#566B73">${esc(fmtShortDate(s.dateValidation))}</text>` : "").join("");
+  return `<div class="chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Évolution de la douleur">${g}<path d="${d}" fill="none" stroke="#0F7A8E" stroke-width="2.2" stroke-linejoin="round"/>${evaPts.map((s, i) => `<circle cx="${x(i)}" cy="${y(Number(s.eva))}" r="3" fill="#0F7A8E"/>`).join("")}${lab}</svg></div>`;
 }
 
 const goals = patient.objectifs || [];

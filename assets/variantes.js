@@ -163,8 +163,8 @@ function creerBouton(){
       background:var(--surface,#fff); border:1px solid var(--line,#D5E2E5); box-shadow:0 4px 14px rgba(0,0,0,.14); }
     .illus-bascule button{ min-height:36px; padding:0 12px; border:0; border-radius:999px; background:transparent;
       color:var(--ink-2,#3a5560); font:inherit; font-size:.875rem; font-weight:700; cursor:pointer; }
-    .illus-bascule button[aria-pressed="true"]{ background:var(--lagon,#138FA6); color:var(--on-lagon,#fff); }
-    .illus-bascule button:focus-visible{ outline:none; box-shadow:var(--focus,0 0 0 3px #138FA6); }
+    .illus-bascule button[aria-pressed="true"]{ background:var(--lagon,#0F7A8E); color:var(--on-lagon,#fff); }
+    .illus-bascule button:focus-visible{ outline:none; box-shadow:var(--focus,0 0 0 3px #0F7A8E); }
     @media (min-width:960px){ .illus-bascule{ left:auto; right:24px; bottom:24px; } }
     @media print{ .illus-bascule{ display:none; } }`;
   document.head.appendChild(st);

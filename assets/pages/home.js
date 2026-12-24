@@ -406,7 +406,7 @@ async function renderPatient(ctx){
 
   $("#start")?.addEventListener("click", () => P.launchSeance(next.seance, { cle:ctx.cle, apercu:ctx.apercu }));
   $("#rp-later")?.addEventListener("click", () => { store.set("gt_rappel_vu", 1); $("#rp-invite")?.remove(); });
-  if(!ctx.apercu){ try{ Installer.proposerInstallation(ctx.cle, $("#inst-slot")); }catch(e){ console.warn("Installation :", e); } }
+  if(!ctx.apercu){ try{ Installer.proposerInstallation(ctx.cle, $("#inst-slot"), { ouvrir: seances.some(s => s.terminee) }); }catch(e){ console.warn("Installation :", e); } }
   $("#ecrire")?.addEventListener("click", () => P.writeToKine({ cle: ctx.cle, apercu: ctx.apercu, patientNom: patient.nom }));
   $("#bilan")?.addEventListener("click", async () => {
     const { promptDialog } = await import("../app.js");

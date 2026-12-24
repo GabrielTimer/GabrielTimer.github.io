@@ -71,6 +71,9 @@ service cloud.firestore {
         && (!("joursProgramme" in d) || (d.joursProgramme is list && d.joursProgramme.size() <= 7));
     }
 
+    // Le dossier existe vraiment : sans vrai code, impossible d'écrire quoi que ce soit
+    function dossierExiste(cle) { return exists(/databases/$(database)/documents/patients/$(cle)); }
+
     match /patients/{cle} {
       allow get: if true;                 // seulement si on connaît le code exact
       allow list: if listeOk();
@@ -89,7 +92,7 @@ service cloud.firestore {
       // Messages du patient au kiné : patients créés avant la version 2.29 (voir codes/ plus bas)
       match /messages/{id} {
         allow read: if true;              // le chemin contient déjà le code secret
-        allow create: if sienCle(cle) || isMessage();
+        allow create: if (dossierExiste(cle) && isMessage()) || sienCle(cle);
         allow delete: if sienCle(cle);
         // Le patient peut seulement marquer comme lu un message reçu de son kiné
         allow update: if sienCle(cle) || (resource.data.de == "kine"
@@ -99,13 +102,13 @@ service cloud.firestore {
       // Rappels de séance : abonnement aux notifications du téléphone du patient
       match /rappels/{id} {
         allow read, delete: if true;      // le chemin contient déjà le code secret
-        allow create, update: if peutCle(cle) || isRappel();
+        allow create, update: if (dossierExiste(cle) && isRappel()) || peutCle(cle);
       }
 
       // Objectifs notés et questionnaires remplis par le patient
       match /suivis/{id} {
         allow read: if true;              // le chemin contient déjà le code secret
-        allow create: if peutCle(cle) || isSuivi();
+        allow create: if (dossierExiste(cle) && isSuivi()) || peutCle(cle);
         allow update, delete: if peutCle(cle);
       }
     }

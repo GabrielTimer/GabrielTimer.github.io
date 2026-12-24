@@ -82,7 +82,7 @@ function barresHTML(ev){
     const eva = String(e.label).startsWith("EVA");
     const max = eva ? 10 : Math.max(Math.abs(e.from), Math.abs(e.to), 1);
     const w = v => Math.max(2, Math.round(Math.abs(v) / max * 100));
-    const coul = e.sens === "mieux" ? "var(--ok, #2e8b57)" : e.sens === "moins" ? "var(--danger, #c0392b)" : "var(--lagon, #138FA6)";
+    const coul = e.sens === "mieux" ? "var(--ok, #2e8b57)" : e.sens === "moins" ? "var(--danger, #c0392b)" : "var(--lagon, #0F7A8E)";
     return `<div style="margin:6px 0"><div class="small" style="font-weight:700">${esc(e.label)}</div>
       <div style="display:grid;grid-template-columns:52px 1fr 40px;gap:6px;align-items:center;font-size:.8rem">
         <span class="muted">Initial</span><span style="height:9px;border-radius:5px;background:var(--surface-3, #dde7ea);width:${w(e.from)}%"></span><span>${esc(e.from)}</span>
