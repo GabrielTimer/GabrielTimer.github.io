@@ -16,6 +16,7 @@ Avant de toucher au code, vérifiez si c'est faisable ici (espace kiné → **Ou
 | Ajouter ou masquer un motif, choisir les motifs fréquents | Outils → **Contenu du bilan** → « Motifs » |
 | Antécédents, médicaments, objectifs, traitement prévu, types de douleur, sources des tests | Outils → **Contenu du bilan** → « Listes et sources » |
 | Textes de la fiche conseils remise après le bilan | Outils → **Contenu du bilan** → « Fiche remise au patient » |
+| Installer ou vérifier le réveil des rappels, remplacer sa clé expirée | Outils → **Rappels à l'heure** |
 | Mots de la lettre au médecin | Outils → **Contenu du bilan** → « Lettre au médecin » |
 | Délais des programmes inutilisés et de la corbeille, heures des notifications | Outils → **Réglages du cabinet** |
 | Reprise de course : paliers, hausse par semaine, pathologies et conseils | **Reprise de course** → « Modifier les réglages » |
@@ -95,7 +96,7 @@ Elles tournent toutes seules, gratuitement. GitHub vous envoie un e-mail si l'un
 | Tâche | Quand | Rôle |
 |---|---|---|
 | Vérifier le site | à chaque modification | contrôle les fichiers (voir partie 5) |
-| Rappels de séance | toutes les 15 minutes, de 7 h à 22 h | notifications aux patients (séance du jour, message du kiné) |
+| Rappels de séance | toutes les 15 minutes si le réveil Google est installé (Outils → **Rappels à l'heure**), sinon 4 à 6 fois par jour | notifications aux patients (séance du jour, message du kiné) |
 | Programmes inutilisés | chaque nuit | préavis puis corbeille des programmes maison abandonnés |
 | Sauvegarde automatique | chaque dimanche vers 3 h | copie chiffrée de toutes les données dans le dépôt privé `apikine-sauvegardes` (26 gardées) |
 | Publier les règles Firebase | quand `firestore.rules` change | met à jour la sécurité de Firebase |

@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rappels à l'heure</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#EDF3F4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0B181D" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="/icon-512.png">
+<link rel="stylesheet" href="/assets/app.css">
+<script src="/assets/nav-instant.js"></script>
+<style>
+  .rh-steps{ margin:8px 0 0; padding-left:22px; line-height:1.6; }
+  .rh-steps li{ margin:6px 0; }
+  .rh-code{ width:100%; min-height:150px; margin-top:10px; font-family:ui-monospace, monospace; font-size:12px; line-height:1.4; white-space:pre; overflow:auto; }
+</style>
+</head>
+<body>
+<main class="page" id="app"></main>
+<script type="module">
+/* Rappels à l'heure : GitHub ne lance les tâches planifiées que quelques fois par jour.
+   Un petit script gratuit sur le compte Google du kiné (Google Apps Script) lance donc
+   la tâche « Rappels de séance » tous les quarts d'heure (workflow_dispatch de rappels.yml).
+   Il ne contient aucune donnée de patient : il demande seulement à GitHub de démarrer l'envoi. */
+import { $, esc, icon, mountShell, registerSW, toast } from "/assets/app.js";
+const { requireKine } = await import("/assets/kine.js");
+await requireKine();
+registerSW();
+mountShell({ role:"kine", active:"", back:"/admin_tools.html" });
+const C = await import("/assets/cloud.js");
+if(!C.estTitulaire()){
+  $("#app").innerHTML = `<div class="page-head"><h1>Rappels à l'heure</h1></div><p class="muted">Réservé au titulaire du cabinet.</p>`;
+  throw new Error("titulaire");
+}
+
+const TACHE = "https://api.github.com/repos/GabrielTimer/GabrielTimer.github.io/actions/workflows/rappels.yml";
+const SCRIPT = `// ApiKiné : lance l'envoi des rappels tous les quarts d'heure.
+// La clé GitHub est dans Paramètres du projet > Propriétés du script > JETON (jamais ici).
+function envoyerRappels() {
+  var h = Number(Utilities.formatDate(new Date(), "Europe/Paris", "H"));
+  if (h < 6 || h >= 23) return; // rien la nuit
+  lancer_();
+}
+
+// À lancer une seule fois : met le réveil en marche et fait un premier envoi.
+function installer() {
+  lancer_();
+  ScriptApp.getProjectTriggers().forEach(function (t) {
+    if (t.getHandlerFunction() === "envoyerRappels") ScriptApp.deleteTrigger(t);
+  });
+  ScriptApp.newTrigger("envoyerRappels").timeBased().everyMinutes(15).create();
+  console.log("C'est bon : les rappels partiront tous les quarts d'heure.");
+}
+
+function lancer_() {
+  var jeton = (PropertiesService.getScriptProperties().getProperty("JETON") || "").trim();
+  if (!jeton) throw new Error("Clé absente : Paramètres du projet > Propriétés du script > JETON.");
+  var r = UrlFetchApp.fetch("${TACHE}/dispatches", {
+    method: "post",
+    contentType: "application/json",
+    headers: { Authorization: "Bearer " + jeton, Accept: "application/vnd.github+json" },
+    payload: JSON.stringify({ ref: "main" }),
+    muteHttpExceptions: true
+  });
+  var code = r.getResponseCode();
+  if (code === 401) throw new Error("Clé GitHub refusée ou expirée : créez-en une nouvelle et remplacez JETON.");
+  if (code === 403 || code === 404) throw new Error("La clé n'a pas le bon droit : dépôt GabrielTimer.github.io, permission Actions : Read and write.");
+  if (code >= 300) throw new Error("GitHub a répondu " + code + ".");
+}
+`;
+
+$("#app").innerHTML = `
+  <div class="page-head"><h1>Rappels à l'heure</h1><p class="lead">Un petit réveil gratuit, sur votre compte Google, lance l'envoi des rappels tous les quarts d'heure. À installer une seule fois, sur le PC (10 minutes environ).</p></div>
+  <section class="panel section">
+    <h2 style="margin-top:0">État</h2>
+    <div id="etat" aria-live="polite"></div>
+    <button class="btn sm" type="button" id="verif" style="margin-top:12px">${icon("repeat")}Vérifier</button>
+  </section>
+  <section class="panel section">
+    <h2 style="margin-top:0">1. Créer la clé GitHub</h2>
+    <ol class="rh-steps">
+      <li>Ouvrez <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener"><strong>cette page GitHub</strong></a>, connecté à votre compte.</li>
+      <li><strong>Token name</strong> : écrivez « Rappels ApiKiné ».</li>
+      <li><strong>Expiration</strong> : choisissez la durée la plus longue, et notez la date dans votre agenda.</li>
+      <li><strong>Repository access</strong> : « Only select repositories », puis <strong>GabrielTimer.github.io</strong>.</li>
+      <li><strong>Permissions</strong> : ajoutez <strong>Actions</strong> et mettez-la sur <strong>Read and write</strong>. Rien d'autre.</li>
+      <li><strong>Generate token</strong>, puis copiez la clé affichée. Elle ne s'affiche qu'une fois : gardez l'onglet ouvert.</li>
+    </ol>
+  </section>
+  <section class="panel section">
+    <h2 style="margin-top:0">2. Créer le réveil chez Google</h2>
+    <ol class="rh-steps">
+      <li>Touchez ce bouton : <button class="btn sm primary" type="button" id="copier">${icon("copy")}Copier le script</button></li>
+      <li>Ouvrez <a href="https://script.google.com/home/projects/create" target="_blank" rel="noopener"><strong>un nouveau projet Google Apps Script</strong></a> avec votre compte Google.</li>
+      <li>Effacez le texte présent, collez le script, puis enregistrez (icône disquette).</li>
+      <li>À gauche, <strong>Paramètres du projet</strong> (roue dentée) → tout en bas, <strong>Propriétés du script</strong> → <strong>Ajouter une propriété</strong>. Propriété : <strong>JETON</strong>. Valeur : collez la clé GitHub. Enregistrez.</li>
+      <li>Revenez à l'<strong>Éditeur</strong>. En haut, choisissez la fonction <strong>installer</strong>, puis <strong>Exécuter</strong>.</li>
+      <li>Google demande une autorisation. S'il indique que l'application n'est pas validée, c'est normal, c'est votre propre script : <strong>Paramètres avancés</strong> → <strong>Accéder au projet</strong> → <strong>Autoriser</strong>.</li>
+      <li>Le message « C'est bon » s'affiche en bas. Revenez ici et touchez <strong>Vérifier</strong>.</li>
+    </ol>
+    <details style="margin-top:12px"><summary>Voir le script</summary><textarea class="textarea rh-code" id="code" readonly aria-label="Script à copier"></textarea></details>
+  </section>
+  <section class="panel section">
+    <h2 style="margin-top:0">Bon à savoir</h2>
+    <ul class="rh-steps">
+      <li>Un rappel arrive en général dans le quart d'heure qui suit l'heure choisie.</li>
+      <li>La clé ne permet que de lancer les tâches du site. Ne la mettez nulle part ailleurs.</li>
+      <li>Si la clé expire, Google vous envoie un e-mail d'échec : refaites l'étape 1 et remplacez la valeur de JETON.</li>
+      <li>Pour tout arrêter : dans Google Apps Script, menu <strong>Déclencheurs</strong>, supprimez la ligne. Les rappels partent alors comme avant, quelques fois par jour.</li>
+    </ul>
+  </section>`;
+$("#code").value = SCRIPT;
+$("#copier").onclick = async () => {
+  try{ await navigator.clipboard.writeText(SCRIPT); toast("Script copié.", { type:"ok" }); }
+  catch(e){ const t = $("#code"); t.closest("details").open = true; t.focus(); t.select(); toast("Copiez le texte sélectionné.", { duration:6000 }); }
+};
+
+/* Derniers passages lancés par le réveil (lecture publique, sans clé) */
+async function verifier(){
+  const box = $("#etat"), b = $("#verif"); b.disabled = true;
+  const dire = (cls, ico, t) => { box.innerHTML = `<div class="notice ${cls}">${icon(ico)}<span>${esc(t)}</span></div>`; };
+  try{
+    const r = await fetch(`${TACHE}/runs?event=workflow_dispatch&per_page=5`, { cache:"no-store" });
+    if(!r.ok) throw new Error(r.status);
+    const l = (await r.json()).workflow_runs || [];
+    const h = Number(new Intl.DateTimeFormat("en-GB", { timeZone:"Europe/Paris", hour:"2-digit", hourCycle:"h23" }).format(new Date()));
+    if(!l.length){ dire("warn", "info", "Le réveil n'est pas encore installé."); return; }
+    const min = Math.max(0, Math.round((Date.now() - new Date(l[0].created_at)) / 60000));
+    const quand = min < 60 ? `il y a ${min} min` : new Date(l[0].created_at).toLocaleString("fr-FR", { day:"numeric", month:"long", hour:"2-digit", minute:"2-digit" });
+    const fini = l.find(x => x.status === "completed");
+    if(fini && fini.conclusion !== "success") dire("danger", "alert", `Le réveil sonne (${quand}), mais l'envoi a échoué. Ouvrez l'onglet Actions de GitHub pour lire le message.`);
+    else if(min <= 40) dire("", "checkCircle", `En marche : dernier lancement ${quand}.`);
+    else if(h < 7) dire("", "moon", `En pause pour la nuit : dernier lancement ${quand}.`);
+    else dire("warn", "alert", `Dernier lancement : ${quand}. Le réveil semble arrêté : la clé a peut-être expiré.`);
+  }catch(e){ dire("warn", "alert", "État impossible à lire pour l'instant. Vérifiez la connexion et réessayez dans quelques minutes."); }
+  finally{ b.disabled = false; }
+}
+$("#verif").onclick = verifier;
+verifier();
+</script>
+</body>
+</html>
