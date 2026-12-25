@@ -59,6 +59,8 @@ export const DEFAULTS = {
   favoris: { exercices: [] },
   accueil: { tuiles: [] },   // ordre des tuiles de l'accueil kiné (même ordre sur tous les appareils)
   sauvegarde: { derniere: 0 }, // date de la dernière sauvegarde des données (rappel sur l'accueil kiné)
+  nettoyage: { alerte: 21, suppression: 28, corbeille: 30 }, // programmes inutilisés (jours), lus aussi par .github/scripts/nettoyage-programmes.mjs
+  rappels: { debut: 7, fin: 22 },   // heures d'envoi des notifications, lues aussi par .github/scripts/rappels.mjs
   manuel: { url: "" },   // adresse du Manuel des preuves ("" = celle d'origine)
   infoMois: { active: false, choix: "" } // affiche du mois sur l'accueil patient ("" = rotation automatique)
 };

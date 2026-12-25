@@ -29,21 +29,27 @@ if(!keys?.privateKey || !keys?.publicKey){
 const pub = db.doc("reglages/push");
 if((await pub.get()).data()?.publicKey !== keys.publicKey) await pub.set({ publicKey: keys.publicKey });
 
-const cabinet = (await db.doc("reglages/cabinet").get()).data()?.cabinet || {};
+const reglages = (await db.doc("reglages/cabinet").get()).data() || {};
+const cabinet = reglages.cabinet || {};
+/* Heures d'envoi choisies dans Réglages du cabinet (7 h à 22 h par défaut) */
+const borne = (v, min, max, def) => Number.isFinite(Number(v)) && Number(v) > 0 ? Math.min(max, Math.max(min, Math.round(Number(v)))) : def;
+const DEBUT = borne(reglages.rappels?.debut, 6, 11, 7), FIN = borne(reglages.rappels?.fin, 18, 23, 22);
 webpush.setVapidDetails(`mailto:${cabinet.email || "kine.laveau@gmail.com"}`, keys.publicKey, keys.privateKey);
 
 /* ---------- Date et heure à Paris ---------- */
 const now = new Date();
 const dayOf = d => new Date(d).toLocaleDateString("sv-SE", { timeZone: TZ });   // AAAA-MM-JJ
 const today = dayOf(now);
-const hour = Number(new Intl.DateTimeFormat("fr-FR", { timeZone: TZ, hour: "2-digit", hourCycle: "h23" }).format(now));
-const minute = Number(new Intl.DateTimeFormat("fr-FR", { timeZone: TZ, minute: "2-digit" }).format(now));
+/* en-GB : en français, le format donne « 18 h », illisible comme nombre */
+const hour = Number(new Intl.DateTimeFormat("en-GB", { timeZone: TZ, hour: "2-digit", hourCycle: "h23" }).format(now));
+const minute = Number(new Intl.DateTimeFormat("en-GB", { timeZone: TZ, minute: "2-digit" }).format(now));
+if(!Number.isFinite(hour) || !Number.isFinite(minute)) fail("Heure de Paris illisible : aucun rappel envoyé.");
 const maintenant = hour + minute / 60;       // ex. 18,28 pour 18 h 17
 const JOUR = String(["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].indexOf(new Intl.DateTimeFormat("en-US", { timeZone: TZ, weekday: "short" }).format(now)) + 1);   // 1 = lundi
 console.log(`Paris : ${today}, ${hour} h ${String(minute).padStart(2, "0")}.`);
 
 if(process.env.SEULEMENT_CLES === "1"){ console.log("Clés vérifiées, pas d'envoi."); process.exit(0); }
-if(hour >= 22 || hour < 7){ console.log("Pas d'envoi la nuit."); process.exit(0); }
+if(hour >= FIN || hour < DEBUT){ console.log("Pas d'envoi la nuit."); process.exit(0); }
 
 /* ---------- Messages du kiné : notification au patient ----------
    Économie de lectures Firebase (quota gratuit : 50 000 par jour) : quand le kiné écrit,
@@ -141,7 +147,8 @@ for(const d of subs.docs){
   if(r.dernierEnvoi === today || r.dernierControle === today) continue;
   const perso = r.mode === "perso" && r.jours && typeof r.jours === "object";
   const heureDuJour = perso ? Number(r.jours[JOUR]) : (Number(r.heure) || 18);
-  if(!heureDuJour || heureDuJour > maintenant) continue;
+  /* Heure choisie après la fin des envois : prévenu dans la dernière heure permise plutôt que jamais */
+  if(!heureDuJour || Math.min(heureDuJour, FIN - 1) > maintenant) continue;
   const cle = d.ref.parent.parent?.id;
   if(!cle) continue;
 

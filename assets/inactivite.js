@@ -1,5 +1,5 @@
 /* =========================================================
-   Programmes inutilisés : supprimés après 4 semaines sans activité
+   Programmes inutilisés : retirés après 4 semaines sans activité (délais d'origine)
    ---------------------------------------------------------
    Activité = séance faite par le patient, programme créé ou modifié
    par le kiné, ou « Garder » choisi par le kiné.
@@ -10,9 +10,15 @@
    patient.garderProgrammes = { [programmeId]: date du « Garder » | "toujours" }
    ========================================================= */
 
-export const JOURS_SUPPRESSION = 28;
-export const JOURS_ALERTE = 21;
-export const JOURS_CORBEILLE = 30;
+import { settings } from "./settings.js";
+
+/** Délais en jours, réglables dans Réglages du cabinet. Garde-fous identiques dans nettoyage-programmes.mjs. */
+export function bornerDelais(x){
+  const n = (v, min, max, def) => Number.isFinite(Number(v)) && Number(v) > 0 ? Math.min(max, Math.max(min, Math.round(Number(v)))) : def;
+  const alerte = n(x?.alerte, 7, 180, 21);
+  return { alerte, suppression: Math.max(alerte + 3, n(x?.suppression, 10, 365, 28)), corbeille: n(x?.corbeille, 7, 365, 30) };
+}
+export const delais = () => bornerDelais(settings.nettoyage);
 /* Mise en route de la règle (5 nov. 2026) : l'inactivité ne compte qu'à partir de cette date,
    pour que les anciens programmes ne partent pas tous d'un coup sans alerte. */
 export const DEBUT_REGLE = Date.UTC(2026, 10, 5);
@@ -37,8 +43,8 @@ export function etatSuppression(prog, patient, now = Date.now()){
   const t = derniereActivite(prog, patient);
   if(t === null) return { jamais: patient?.garderProgrammes?.[prog.id] === "toujours", jours: 0, reste: null, alerte: false };
   const jours = Math.floor((now - t) / DAY);
-  const reste = Math.max(0, JOURS_SUPPRESSION - jours);
-  return { jamais: false, jours, reste, alerte: jours >= JOURS_ALERTE };
+  const reste = Math.max(0, delais().suppression - jours);
+  return { jamais: false, jours, reste, alerte: jours >= delais().alerte };
 }
 
 export const resteTexte = r => r <= 0 ? "aujourd'hui" : r === 1 ? "demain" : `dans ${r} jours`;

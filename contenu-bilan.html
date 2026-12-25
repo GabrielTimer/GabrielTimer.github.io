@@ -56,6 +56,7 @@ mountShell({ role:"kine", active:"", back:"history" });
 const C = await import("/assets/cloud.js");
 const B = await import("/assets/bilan-core.js");
 const E = await import("/assets/tests-editeur.js");
+const LM = await import("/assets/lettre-mots.js");
 const TIT = C.estTitulaire();
 
 const K = await B.loadClinic();
@@ -92,17 +93,17 @@ function page(){
   app.innerHTML = `
     <div class="page-head">
       <h1>Contenu du bilan</h1>
-      <p class="lead">Modifiez vous-même tout ce que le bilan propose : tests, questions, traitements, motifs, listes et fiche du patient. Vos modifications s'appliquent à tous vos bilans, sur tous vos appareils.${TIT ? "" : " Seul le titulaire du cabinet peut enregistrer des modifications."}</p>
+      <p class="lead">Modifiez vous-même tout ce que le bilan propose : tests, questions, traitements, motifs, listes, fiche du patient et mots de la lettre au médecin. Vos modifications s'appliquent à tous vos bilans, sur tous vos appareils.${TIT ? "" : " Seul le titulaire du cabinet peut enregistrer des modifications."}</p>
     </div>
     <div class="chips cb-tabs" role="tablist">
-      ${[["tests", "Tests par région"], ["entretien", "Questions de l'entretien"], ["tx", "Traitement proposé"], ["motifs", "Motifs"], ["listes", "Listes et sources"], ["fiche", "Fiche remise au patient"]].map(([k, l]) => `<button class="chip" type="button" role="tab" data-tab="${k}" aria-pressed="${onglet === k}" aria-selected="${onglet === k}">${l}</button>`).join("")}
+      ${[["tests", "Tests par région"], ["entretien", "Questions de l'entretien"], ["tx", "Traitement proposé"], ["motifs", "Motifs"], ["listes", "Listes et sources"], ["fiche", "Fiche remise au patient"], ["lettre", "Lettre au médecin"]].map(([k, l]) => `<button class="chip" type="button" role="tab" data-tab="${k}" aria-pressed="${onglet === k}" aria-selected="${onglet === k}">${l}</button>`).join("")}
     </div>
     <div id="vue"></div>`;
   $$("[data-tab]").forEach(b => b.onclick = async () => {
     if(modifie && !(await confirmDialog({ title:"Quitter sans enregistrer ?", message:"Vos modifications de cette partie seront perdues.", confirm:"Quitter" }))) return;
     onglet = b.dataset.tab; modifie = false; page();
   });
-  ({ tests:vueTests, entretien:vueEntretien, tx:vueTx, motifs:vueMotifs, listes:vueListes, fiche:vueFiche })[onglet]();
+  ({ tests:vueTests, entretien:vueEntretien, tx:vueTx, motifs:vueMotifs, listes:vueListes, fiche:vueFiche, lettre:vueLettre })[onglet]();
 }
 const barre = (estPerso) => `<div class="cb-bar">
     ${TIT ? `<button class="btn primary" type="button" id="save" disabled>${icon("check")}Enregistrer</button>` : ""}
@@ -518,6 +519,35 @@ function vueFiche(){
     sauver(n => { n.cp ||= {}; n.cp[fiSec] ||= {}; if(memes(x, CP0[fiSec][fiKey])) delete n.cp[fiSec][fiKey]; else n.cp[fiSec][fiKey] = x; }, "Enregistré. Les prochaines fiches utilisent ce texte.");
   });
   $("#orig") && ($("#orig").onclick = async () => { if(await confirmDialog({ title:"Revenir au texte d'origine ?", message:lib(fiKey), confirm:"Revenir à l'origine", danger:true })) sauver(n => { delete n.cp?.[fiSec]?.[fiKey]; }, "Texte d'origine rétabli."); });
+}
+
+/* ================= Mots de la lettre au médecin ================= */
+function vueLettre(){
+  const ch = k => K.sec(k)[2];
+  const FAM = [
+    ["mots", "Motifs", "Je vous remercie de m'avoir adressé M. Martin, pour…", K.MOTIFS.flatMap(([, l]) => l.map(x => x[0]))],
+    ["hyp", "Hypothèses", "Le tableau clinique est compatible avec…", [...new Set(Object.values(K.REG).flatMap(r => Object.values(r.H)))]],
+    ["mots", "Observation", "À l'examen, on retrouve…", ch("obs")],
+    ["mots", "Antécédents", "On note dans ses antécédents…", ch("atcd")],
+    ["medic", "Médicaments", "Il est actuellement sous…", ch("medic").filter(x => x !== "Aucune")],
+    ["obj", "Objectifs", "La rééducation a pour objectif de…", ch("obj")]
+  ];
+  $("#vue").innerHTML = `
+    <div id="form">
+      <p class="hint" style="margin-top:0">À gauche, le choix coché dans le bilan ; à droite, comment il s'écrit dans la phrase. Videz un champ pour revenir au texte d'origine.</p>
+      ${FAM.map(([f, t, ex, l], i) => `<details class="cb-card" ${i ? "" : "open"}><summary>${t} (${l.length})</summary>
+        <p class="hint">${esc(ex)}</p><div class="cb-grid">${l.map(x => `<label>${esc(x)}<input class="input" data-fam="${f}" data-mot="${esc(x)}" value="${esc(LM.formule(O.lettre, f, x))}"></label>`).join("")}</div></details>`).join("")}
+    </div>
+    ${barre(!!O.lettre)}`;
+  suivre($("#form"));
+  $("#save") && ($("#save").onclick = () => {
+    const l = $$("[data-mot]").map(x => [x.dataset.fam, x.dataset.mot, x.value.trim()]);
+    sauver(n => {
+      n.lettre ||= {};
+      l.forEach(([f, m, v]) => { n.lettre[f] ||= {}; if(!v || v === LM.ORIGINE[f](m)) delete n.lettre[f][m]; else n.lettre[f][m] = v; });
+    }, "Enregistré. Les prochaines lettres utilisent ces mots.");
+  });
+  $("#orig") && ($("#orig").onclick = async () => { if(await confirmDialog({ title:"Revenir aux mots d'origine ?", message:"Toutes vos formulations de la lettre seront effacées.", confirm:"Revenir à l'origine", danger:true })) sauver(n => { delete n.lettre; }, "Mots d'origine rétablis."); });
 }
 
 addEventListener("beforeunload", e => { if(modifie){ e.preventDefault(); e.returnValue = ""; } });

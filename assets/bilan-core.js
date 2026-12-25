@@ -50,7 +50,8 @@ export async function loadClinic(){
              renom:{ genou:{ "ancien nom":"nouveau nom" } }, vieux:{ genou:[tests renommés ou retirés, pour relire les anciens bilans] },
              src:{ clé:"référence" }, listes:{ atcd:[…], medic, obs, obj, plan, types },
              motifs:{ plus:[{ nom, g, r, h, a }], off:[noms], freq:[noms] },
-             cp:{ HYP, MOTIF, COMMUN } (fiche conseils remise au patient), course:{ paliers, conseils… } (reprise de course) } */
+             cp:{ HYP, MOTIF, COMMUN } (fiche conseils remise au patient), course:{ paliers, conseils… } (reprise de course),
+             lettre:{ mots, medic, hyp, obj } (formulations de la lettre au médecin) } */
 let K0 = null;
 const PERSO_LOCAL = "gt_bilan_perso";
 
@@ -125,6 +126,7 @@ export function appliquerPerso(K, o){
   appliquerTF(K, o.tf || {});
   K.RENOM = o.renom || {};
   K.CP_PERSO = o.cp || {};
+  K.LETTRE = o.lettre || {};
   if(o.src) K.SRC = { ...K0.SRC, ...o.src };
   if(o.motifs) appliquerMotifs(K, o.motifs);
   if(o.motifs || o.listes){

@@ -38,7 +38,7 @@ Application web de Gabriel LAVEAU, masseur-kinésithérapeute à Loudun. Les pat
 | Lecture des consignes à voix haute (séance) ; dictée vocale (espace kiné) | `assets/pages/timer.js` (`lireConsignes`) ; `assets/dictee.js` |
 | Avant la séance (résumé en haut de la fiche patient) | `avantSeanceHTML` dans `assets/pages/cloud.js` |
 | Contenu du bilan d'origine | `bilan-kine/data.js` (régions, tests, LR), `guide.js` (fiches techniques), `entretien.js` (questions), `traitements.js` (modèles proposés), `fonctionnels.js` (tests fonctionnels) ; modifiable depuis le site : page `contenu-bilan.html` |
-| Modifier, ajouter ou retirer un test depuis l'appli (fiche du test, page Tests, étape Tests du bilan) | `assets/tests-editeur.js` ; rangé dans `acces/bilan` (`tf`, `reg`, `guide`, `renom`, `vieux`, `src`, `motifs`, `listes`, `cp`, `course` : format décrit dans `assets/bilan-core.js`) ; un test renommé ou retiré reste lisible dans les anciens bilans (`vieux`, `testsTous`) |
+| Modifier, ajouter ou retirer un test depuis l'appli (fiche du test, page Tests, étape Tests du bilan) | `assets/tests-editeur.js` ; rangé dans `acces/bilan` (`tf`, `reg`, `guide`, `renom`, `vieux`, `src`, `motifs`, `listes`, `cp`, `course`, `lettre` : format décrit dans `assets/bilan-core.js`) ; un test renommé ou retiré reste lisible dans les anciens bilans (`vieux`, `testsTous`) |
 | Lettre au médecin, ordonnance, tableau des scores | `courrier.html`, `ordonnance.html`, `compte-rendu.html` |
 | Messages patients | `messages.html`, `assets/messages.js` |
 | Questionnaires (scores) | `questionnaires.html`, `assets/questionnaires.js` |
@@ -64,14 +64,14 @@ Application web de Gabriel LAVEAU, masseur-kinésithérapeute à Loudun. Les pat
 ## Demandes courantes : où chercher
 | Demande | Fichier | Texte à chercher (Ctrl+F) |
 |---|---|---|
-| Délais du nettoyage des programmes maison (21, 28, 30 jours) | `assets/inactivite.js` **et** `.github/scripts/nettoyage-programmes.mjs` | `JOURS_ALERTE` / `J_ALERTE` |
-| Heure des rappels par défaut (18 h) ou plage 7 h – 22 h | `.github/scripts/rappels.mjs` | `Number(r.heure) \|\| 18` / `hour >= 22` |
+| Délais du nettoyage des programmes maison (21, 28, 30 jours) | Sans code : Réglages du cabinet. Garde-fous : `assets/inactivite.js` **et** `.github/scripts/nettoyage-programmes.mjs` | `bornerDelais` (identique dans les deux) |
+| Heure des rappels par défaut (18 h) ou plage 7 h – 22 h | `.github/scripts/rappels.mjs` | `Number(r.heure) \|\| 18` ; plage : sans code, Réglages du cabinet |
 | Boutons du menu kiné (5 au plus sur téléphone) | `assets/app.js` | `const NAV = {` |
 | Paliers et conseils de la reprise de course | `programmescourse.html` | `REGLAGES` |
 | Textes de la fiche PDF course | `coursepdf.html` | le texte affiché |
 | Texte d'un écran (accueil kiné ou patient) | `assets/pages/home.js` | le texte affiché |
 | Écran de séance (minuteur) | `assets/pages/timer.js`, `timer.css` | le texte affiché |
-| Vocabulaire de la lettre au médecin | `courrier.html` | le mot à changer |
+| Vocabulaire de la lettre au médecin | Sans code : Contenu du bilan → « Lettre au médecin » ; origine : `assets/lettre-mots.js` | le mot à changer |
 | Message à un remplaçant, comptes autorisés | `reglages_cabinet.html` (`#cp-add`), `ajouterCompte` dans `assets/cloud.js` | |
 | Ajouter une page | nouvelle page `.html` + l'ajouter dans `sw.js` | `KINE_EN_PLUS` ou `PRECACHE` |
 

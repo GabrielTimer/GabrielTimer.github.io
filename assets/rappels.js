@@ -10,23 +10,27 @@
 
 import { db } from "./cloud.js";
 import { openSheet } from "./app.js";
+import { settings } from "./settings.js";
 import { doc, getDoc, setDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const KEY = "gt_rappel";
-/** Heures proposées, au quart d'heure : 7 → 21,75 (18,5 = 18 h 30). */
-export const HEURES = Array.from({ length: 60 }, (_, i) => 7 + i / 4);
+/** Heures proposées, au quart d'heure (18,5 = 18 h 30), selon la plage des Réglages du cabinet (7 h à 22 h par défaut). */
+export const heures = () => {
+  const d = Math.min(11, Math.max(6, Number(settings.rappels?.debut) || 7)), f = Math.min(23, Math.max(18, Number(settings.rappels?.fin) || 22));
+  return Array.from({ length: (f - d) * 4 }, (_, i) => d + i / 4);
+};
 /** 18.5 → « 18 h 30 », 18 → « 18 h ». */
 export const fmtH = x => { const h = Math.floor(x), m = Math.round((x - h) * 60); return m ? `${h} h ${String(m).padStart(2, "0")}` : `${h} h`; };
 const quart = x => Math.round(Number(x) * 4) / 4;
 /** Jours de la semaine, numérotés comme la norme ISO (1 = lundi … 7 = dimanche). */
 export const JOURS = [["1","Lundi"],["2","Mardi"],["3","Mercredi"],["4","Jeudi"],["5","Vendredi"],["6","Samedi"],["7","Dimanche"]];
 
-/** Nettoie un planning { "1":18, "3":7 } : jours connus, heures 7-21. */
+/** Nettoie un planning { "1":18, "3":7 } : jours connus, heures 6-23. */
 export function nettoyerJours(jours){
   const out = {};
   for(const [j] of JOURS){
     const h = quart(jours?.[j]);
-    if(jours && j in jours && h >= 7 && h <= 21.75) out[j] = h;
+    if(jours && j in jours && h >= 6 && h <= 22.75) out[j] = h;
   }
   return out;
 }

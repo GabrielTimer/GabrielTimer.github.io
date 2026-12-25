@@ -625,7 +625,7 @@ async function kineView(param){
           toast("Modèle enregistré.", { type:"ok", action:{ label:"Voir", run:() => location.href = "/programmes_admin.html" } });
         }
         if(act === "supprimer"){
-          const ok = await confirmDialog({ title:"Supprimer ce programme ?", message:`« ${prog.nom} » et ses ${prog.total} séances vont dans la corbeille (Outils → Corbeille), où vous pourrez les restaurer pendant 30 jours.`, confirm:"Mettre à la corbeille", danger:true });
+          const ok = await confirmDialog({ title:"Supprimer ce programme ?", message:`« ${prog.nom} » et ses ${prog.total} séances vont dans la corbeille (Outils → Corbeille), où vous pourrez encore les restaurer.`, confirm:"Mettre à la corbeille", danger:true });
           if(!ok) return;
           await C.mettreEnCorbeille(patient.cle, prog.id);
           seances = seances.filter(s => s.programmeId !== prog.id);
@@ -638,7 +638,7 @@ async function kineView(param){
           if(act === "plus-garder") delete g[prog.id]; else g[prog.id] = act === "toujours" ? "toujours" : Date.now();
           await C.updatePatient(patient.cle, { garderProgrammes: g });
           patient.garderProgrammes = g;
-          toast(act === "toujours" ? "Ce programme ne sera jamais supprimé automatiquement." : act === "garder" ? "Programme gardé 4 semaines de plus." : "Le programme pourra de nouveau être supprimé s'il n'est pas utilisé.", { type:"ok" });
+          toast(act === "toujours" ? "Ce programme ne sera jamais supprimé automatiquement." : act === "garder" ? "Programme gardé : le délai repart de zéro." : "Le programme pourra de nouveau être supprimé s'il n'est pas utilisé.", { type:"ok" });
           render();
         }
       }));

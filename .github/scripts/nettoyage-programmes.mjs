@@ -11,7 +11,7 @@ import admin from "firebase-admin";
 import webpush from "web-push";
 
 const SIMU = process.env.SIMULATION === "1";
-const DAY = 86400000, J_ALERTE = 21, J_SUPPR = 28, J_CORBEILLE = 30;
+const DAY = 86400000;
 const DEBUT_REGLE = Date.UTC(2026, 10, 5);
 const fail = m => { console.log(`::error::${m}`); process.exit(1); };
 const raw = process.env.FIREBASE_SERVICE_ACCOUNT;
@@ -22,7 +22,15 @@ const db = admin.firestore();
 const now = Date.now();
 
 const keys = (await db.doc("prive/push").get()).data();
-const cabinet = (await db.doc("reglages/cabinet").get()).data()?.cabinet || {};
+const reglages = (await db.doc("reglages/cabinet").get()).data() || {};
+const cabinet = reglages.cabinet || {};
+/* Délais choisis dans Réglages du cabinet (21, 28 et 30 jours par défaut). Même fonction que dans assets/inactivite.js. */
+function bornerDelais(x){
+  const n = (v, min, max, def) => Number.isFinite(Number(v)) && Number(v) > 0 ? Math.min(max, Math.max(min, Math.round(Number(v)))) : def;
+  const alerte = n(x?.alerte, 7, 180, 21);
+  return { alerte, suppression: Math.max(alerte + 3, n(x?.suppression, 10, 365, 28)), corbeille: n(x?.corbeille, 7, 365, 30) };
+}
+const { alerte: J_ALERTE, suppression: J_SUPPR, corbeille: J_CORBEILLE } = bornerDelais(reglages.nettoyage);
 if(keys?.publicKey) webpush.setVapidDetails(`mailto:${cabinet.email || "kine.laveau@gmail.com"}`, keys.publicKey, keys.privateKey);
 
 let alertes = 0, corbeille = 0, effaces = 0;
@@ -75,7 +83,7 @@ for(const pd of patients.docs){
   if(preavisChange && !SIMU) await pd.ref.set({ preavisProgrammes: preavis }, { merge: true });
 }
 
-/* Corbeille de plus de 30 jours */
+/* Corbeille trop ancienne */
 const vieux = (await db.collection("corbeille").get()).docs.filter(d => now - (d.data().deletedAt || 0) >= J_CORBEILLE * DAY);
 effaces = vieux.length;
 if(!SIMU) for(let i = 0; i < vieux.length; i += 400){ const b = db.batch(); vieux.slice(i, i + 400).forEach(d => b.delete(d.ref)); await b.commit(); }

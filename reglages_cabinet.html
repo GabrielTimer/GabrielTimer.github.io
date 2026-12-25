@@ -358,6 +358,25 @@ function render(){
     </section>
 
     <section class="panel">
+      <h2>${icon("trash")}Programmes inutilisés</h2>
+      <p class="muted">Sans séance faite, un programme à la maison part tout seul à la corbeille. Vous êtes prévenu avant, et vous pouvez toujours choisir « Garder ».</p>
+      <div class="rc-grid">
+        ${num("nt-al", "Vous prévenir après (jours)", R.nettoyage.alerte, 7, 180)}
+        ${num("nt-su", "Mettre à la corbeille après (jours)", R.nettoyage.suppression, 10, 365)}
+        ${num("nt-co", "Effacer la corbeille après (jours)", R.nettoyage.corbeille, 7, 365)}
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>${icon("bell")}Heures des notifications</h2>
+      <p class="muted">Les patients ne reçoivent aucun rappel ni message en dehors de ces heures.</p>
+      <div class="rc-grid">
+        ${num("rp-de", "Pas avant (heure)", R.rappels.debut, 6, 11)}
+        ${num("rp-a", "Pas après (heure)", R.rappels.fin, 18, 23)}
+      </div>
+    </section>
+
+    <section class="panel">
       <h2>${icon("trendUp")}Évolution des programmes</h2>
       <p class="muted">Quand l'application vous propose de faire progresser ou d'alléger un programme. Rien ne change sans votre accord.</p>
       <div class="rc-grid">
@@ -681,6 +700,8 @@ async function save(){
     exercice: { reps: int("e-reps", 1, 200, 10), ex: int("e-ex", 1, 7200, 30), repos: int("e-repos", 0, 7200, 10) },
     alertes: { douleur: int("al-douleur", 1, 10, 7), hausse: int("al-hausse", 1, 10, 2), retard: int("al-retard", 1, 30, 2), joursSans: int("al-jours", 1, 90, 10) },
     evolution: { jours: int("ev-jours", 7, 42, 14), minSeances: int("ev-min", 1, 20, 4), evaMax: int("ev-eva", 0, 10, 3), hausse: int("ev-hausse", 1, 10, 2), tropDur: int("ev-dur", 1, 10, 2) },
+    nettoyage: { alerte: int("nt-al", 7, 180, 21), suppression: int("nt-su", 10, 365, 28), corbeille: int("nt-co", 7, 365, 30) },
+    rappels: { debut: int("rp-de", 6, 11, 7), fin: int("rp-a", 18, 23, 22) },
     manuel: { url: val("mn-url").trim() },
     infoMois: { active: $("#im-on").checked, choix: val("im-choix") },
     listes: { categories: cats, niveaux: R.listes.niveaux.map((n, i) => ({ ...n, n: i + 1 })), zones: val("z-list").split("\n").map(s => s.trim()).filter(Boolean) }
@@ -688,6 +709,7 @@ async function save(){
   if(!patch.messages.encouragements.length) patch.messages.encouragements = DEFAULTS.messages.encouragements;
   const mauvais = patch.messages.paliers.find(l => lirePaliers([l]).length === 0);
   if(mauvais){ toast(`Étape à corriger : « ${mauvais} ». Écrivez par exemple : 10 | Bravo !`, { type:"err", duration:7000 }); $("#m-pal").focus(); return; }
+  if(patch.nettoyage.suppression < patch.nettoyage.alerte + 3){ toast("Laissez au moins 3 jours entre l'alerte et la mise à la corbeille.", { type:"err", duration:6000 }); $("#nt-su").focus(); return; }
   if(patch.manuel.url && !/^https:\/\/\S+$/.test(patch.manuel.url)){ toast("L'adresse du manuel doit commencer par https://", { type:"err" }); $("#mn-url").focus(); return; }
   const btn = $("#save");
   btn.disabled = true; btn.innerHTML = `<span class="spinner" style="width:18px;height:18px"></span>Enregistrement…`;

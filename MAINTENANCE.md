@@ -16,6 +16,8 @@ Avant de toucher au code, vérifiez si c'est faisable ici (espace kiné → **Ou
 | Ajouter ou masquer un motif, choisir les motifs fréquents | Outils → **Contenu du bilan** → « Motifs » |
 | Antécédents, médicaments, objectifs, traitement prévu, types de douleur, sources des tests | Outils → **Contenu du bilan** → « Listes et sources » |
 | Textes de la fiche conseils remise après le bilan | Outils → **Contenu du bilan** → « Fiche remise au patient » |
+| Mots de la lettre au médecin | Outils → **Contenu du bilan** → « Lettre au médecin » |
+| Délais des programmes inutilisés et de la corbeille, heures des notifications | Outils → **Réglages du cabinet** |
 | Reprise de course : paliers, hausse par semaine, pathologies et conseils | **Reprise de course** → « Modifier les réglages » |
 | Mot du kiné aux grandes étapes (5, 10, 20 séances…), adresse du Manuel des preuves | Outils → **Réglages du cabinet** |
 | Modifier les questions de l'entretien | Outils → **Contenu du bilan** → « Questions de l'entretien » |
@@ -34,9 +36,6 @@ Avant de toucher au code, vérifiez si c'est faisable ici (espace kiné → **Ou
 Partout, un bouton « Revenir au contenu d'origine » permet d'annuler vos modifications.
 
 ## 2. Ce qui demande encore une modification du code
-- Vocabulaire de la lettre au médecin : `courrier.html`
-- Délais de nettoyage des programmes (21, 28 et 30 jours) : `assets/inactivite.js` et `.github/scripts/nettoyage-programmes.mjs`
-- Plage horaire des rappels (7 h – 22 h) : `.github/scripts/rappels.mjs`
 - Textes de la fiche « Si ça revient » (signes d'alerte, 3 exercices proposés par région) : `assets/rechute.js` ; consignes des tests du mois : `assets/test-maison.js`
 - Une nouvelle région du corps dans le bilan : `bilan-kine/data.js`
 - Votre nom et votre e-mail de titulaire : `assets/config.js` **et** `firestore.rules` (les deux, toujours ensemble)
