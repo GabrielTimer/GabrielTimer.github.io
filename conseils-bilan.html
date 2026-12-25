@@ -89,6 +89,9 @@ const S = bl?.etat || { c:{}, f:{}, q:{}, pain:{} };
 const nom = nomAffiche(patient.nom);
 document.title = `Conseils – ${nom}`;
 
+/* Textes modifiés par le kiné (page « Contenu du bilan » → « Fiche remise au patient ») */
+for(const s of ["HYP", "MOTIF", "COMMUN"]) Object.assign(CPD[s], K.CP_PERSO?.[s] || {});
+
 /* Blocs de conseils : hypothèses retenues (ou orientées), sinon motif, sinon généraux */
 let blocs = [];
 try{ blocs = T.hypotheses(S, K, B).map(h => CPD.HYP[`${h.reg}:${h.k}`]).filter(Boolean); }catch(e){ console.warn(e); }
@@ -96,7 +99,7 @@ if(!blocs.length) blocs = (typeof motifsEffectifs === "function" ? motifsEffecti
 if(!blocs.length) blocs = [CPD.COMMUN.generic];
 blocs = blocs.slice(0, 2);
 const uniq = a => [...new Set(a)];
-const faire = uniq(blocs.flatMap(b => b.faire)), eviter = uniq(blocs.flatMap(b => b.eviter)), consulter = uniq(blocs.flatMap(b => b.consulter));
+const faire = uniq(blocs.flatMap(b => b.faire || [])), eviter = uniq(blocs.flatMap(b => b.eviter || [])), consulter = uniq(blocs.flatMap(b => b.consulter || []));
 
 /* Profil (douleur vive, ancienne, inquiétudes) et suivi */
 const p = S.tx?.init ? T.profil(S) : T.profilAuto(S);

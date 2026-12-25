@@ -130,7 +130,7 @@ function mesures(S, quoi){
     const u = (l.match(/\(([^)]*)\)$/) || [])[1] || "";
     out.push({ k, label: sansParen(l), val: v + (u === "%" ? " %" : u.startsWith("/") ? u : u === "0-10" ? "/10" : "") });
   });
-  if(quoi === "tf") (K.TF || []).forEach(([k, n, u]) => {
+  if(quoi === "tf") (K.TF_TOUS || K.TF || []).forEach(([k, n, u]) => {
     const v = String(f[k] ?? "").trim(); if(v) out.push({ k, label: n, val: `${v} ${u}`.trim() });
   });
   return out;
@@ -142,7 +142,7 @@ function testsCliniques(S){
   Object.keys(S.pain || {}).filter(B.regionOf).concat(B.nomsVirtuels().filter(n => S.cl?.[n] && !(n in (S.pain || {})))).forEach(n => {
     const r = K.REG[B.regionOf(n) || "vertiges"], c = S.cl?.[n];
     if(!r || !c) return;
-    r.T.forEach(x => { if(c.t?.[x[0]]) tests.push({ zone:n, test:x[0], pos:c.t[x[0]] > 0, lrp:x[2], lrm:x[3] }); });
+    B.testsTous(r).forEach(x => { if(c.t?.[x[0]]) tests.push({ zone:n, test:x[0], pos:c.t[x[0]] > 0, lrp:x[2], lrm:x[3] }); });
     const f = (c.s || []).filter(x => r.RF.includes(x));
     if(f.length){ rf.push(...f); if(r.RFm && !rfm.includes(r.RFm)) rfm.push(r.RFm); }
   });

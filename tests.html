@@ -39,17 +39,19 @@ mountShell({ role:"kine", active:"", back:"history" });
 const B = await import("/assets/bilan-core.js");
 const TC = await import("/assets/tests-catalogue.js");
 const K = await B.loadClinic();
-const all = TC.catalogue(K);
+const E = await import("/assets/tests-editeur.js");
+let all = TC.catalogue(K);
 
 const KEY = "gt_tests_filtres";
 const F = { q:"", kind:"", region:"", spec:"", ...(store.get(KEY, {}) || {}) };
 const save = () => store.set(KEY, F);
 const norm = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
-const regions = [...new Set(all.map(t => t.region))];
+let regions = [...new Set(all.map(t => t.region))];
 const specs = SPECIALITES.filter(s => all.some(t => t.specs.includes(s)));
 
 $("#app").innerHTML = `
-  <div class="page-head"><h1>Tests</h1><p class="lead">Tous les tests du bilan, en accès libre : technique, interprétation, valeurs diagnostiques et vidéo.</p></div>
+  <div class="page-head"><h1>Tests</h1><p class="lead">Tous les tests du bilan, en accès libre : technique, interprétation, valeurs diagnostiques et vidéo.${E.peutModifier() ? " Touchez un test puis « Modifier » pour changer sa vidéo, son nom ou ses consignes." : ""}</p>
+    ${E.peutModifier() ? `<div class="row wrap" style="--gap:8px;margin-top:12px"><button class="btn primary" type="button" id="add">${icon("plus")}Ajouter un test</button><button class="btn" type="button" id="retires" hidden></button></div>` : ""}</div>
   <div class="ts-tools">
     <label class="input-icon"><span class="sr-only">Rechercher un test</span>${icon("search")}<input class="input" type="search" id="q" placeholder="Lachman, TUG, coiffe, LCA…" autocomplete="off" value="${esc(F.q)}"></label>
     <div class="segmented" role="group" aria-label="Type de test" style="align-self:flex-start">
@@ -96,12 +98,23 @@ function render(){
         </span>
       </span>
     </button>`).join("") : `<div class="empty" style="padding:24px"><h3>Aucun test</h3><p>Essayez un autre mot ou retirez un filtre.</p></div>`;
-  $$("[data-i]").forEach(b => b.onclick = () => { const t = all[+b.dataset.i]; TC.ficheTest(K, t.nom, t.kind); });
+  $$("[data-i]").forEach(b => b.onclick = () => { const t = all[+b.dataset.i]; TC.ficheTest(K, t.nom, t.kind, t.regionKey); });
 }
 $$("[data-kind]").forEach(b => b.onclick = () => { F.kind = b.dataset.kind; save(); render(); });
 $("#spec").onchange = e => { F.spec = e.target.value; save(); render(); };
 $("#q").addEventListener("input", debounce(e => { F.q = e.target.value.trim(); save(); render(); }, 140));
-render();
+$("#add") && ($("#add").onclick = () => E.ajouterTest(K, { region: all.find(t => t.region === F.region)?.regionKey || "" }));
+function majRetires(){
+  const b = $("#retires"); if(!b) return;
+  const n = E.testsRetires(K).length;
+  b.hidden = !n; b.innerHTML = `${icon("history")}${plural(n, "test retiré", "tests retirés")}`;
+  b.onclick = () => E.ouvrirRetires(K);
+}
+document.addEventListener("testschange", () => {
+  all = TC.catalogue(K); regions = [...new Set(all.map(t => t.region))];
+  render(); majRetires();
+});
+render(); majRetires();
 </script>
 </body>
 </html>

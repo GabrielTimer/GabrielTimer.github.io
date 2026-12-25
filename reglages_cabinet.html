@@ -56,6 +56,7 @@
 <main class="page" id="app"></main>
 <script type="module">
 import { $, $$, esc, icon, mountShell, registerSW, toast, confirmDialog, promptDialog, openSheet, accessLink, prenom } from "/assets/app.js";
+import { paliers, lirePaliers } from "/assets/encouragements.js";
 import { settings, DEFAULTS, saveSettings, loadSettings, fillTemplate, logoSrc } from "/assets/settings.js";
 import * as H from "/assets/horaires.js";
 const { requireKine } = await import("/assets/kine.js");
@@ -326,7 +327,13 @@ function render(){
     <section class="panel">
       <h2>${icon("checkCircle")}Fin de séance et fiches PDF</h2>
       ${area("m-enc", "Messages d'encouragement", (R.messages.encouragements || []).join("\n"), { rows:5, hint:"Un par ligne. L'un d'eux s'affiche au hasard à la fin de chaque séance." })}
+      <div style="margin-top:12px">${area("m-pal", "Mot du kiné aux grandes étapes", paliers().map(([n, t]) => `${n} | ${t}`).join("\n"), { rows:8, hint:"Une étape par ligne : nombre de séances | message. Exemple : 15 | Déjà 15 séances, bravo !" })}</div>
       <div style="margin-top:12px">${field("m-pdf", "Bas de page des fiches PDF", R.messages.piedPdf)}</div>
+    </section>
+
+    <section class="panel">
+      <h2>${icon("book")}Manuel des preuves</h2>
+      ${field("mn-url", "Adresse du manuel", R.manuel?.url || "", { type:"url", ph:"Laisser vide pour garder l'adresse d'origine", hint:"À remplir seulement si vous refaites le manuel ailleurs." })}
     </section>
 
     <section class="panel">
@@ -667,16 +674,21 @@ async function save(){
     messages: {
       invitation: val("m-inv").trim() || DEFAULTS.messages.invitation,
       encouragements: val("m-enc").split("\n").map(s => s.trim()).filter(Boolean),
+      paliers: val("m-pal").split("\n").map(s => s.trim()).filter(Boolean),
       piedPdf: val("m-pdf").trim(),
       annonce: { active: $("#a-on").checked, texte: val("a-txt").trim(), debut: val("a-deb"), fin: val("a-fin") }
     },
     exercice: { reps: int("e-reps", 1, 200, 10), ex: int("e-ex", 1, 7200, 30), repos: int("e-repos", 0, 7200, 10) },
     alertes: { douleur: int("al-douleur", 1, 10, 7), hausse: int("al-hausse", 1, 10, 2), retard: int("al-retard", 1, 30, 2), joursSans: int("al-jours", 1, 90, 10) },
     evolution: { jours: int("ev-jours", 7, 42, 14), minSeances: int("ev-min", 1, 20, 4), evaMax: int("ev-eva", 0, 10, 3), hausse: int("ev-hausse", 1, 10, 2), tropDur: int("ev-dur", 1, 10, 2) },
+    manuel: { url: val("mn-url").trim() },
     infoMois: { active: $("#im-on").checked, choix: val("im-choix") },
     listes: { categories: cats, niveaux: R.listes.niveaux.map((n, i) => ({ ...n, n: i + 1 })), zones: val("z-list").split("\n").map(s => s.trim()).filter(Boolean) }
   };
   if(!patch.messages.encouragements.length) patch.messages.encouragements = DEFAULTS.messages.encouragements;
+  const mauvais = patch.messages.paliers.find(l => lirePaliers([l]).length === 0);
+  if(mauvais){ toast(`Étape à corriger : « ${mauvais} ». Écrivez par exemple : 10 | Bravo !`, { type:"err", duration:7000 }); $("#m-pal").focus(); return; }
+  if(patch.manuel.url && !/^https:\/\/\S+$/.test(patch.manuel.url)){ toast("L'adresse du manuel doit commencer par https://", { type:"err" }); $("#mn-url").focus(); return; }
   const btn = $("#save");
   btn.disabled = true; btn.innerHTML = `<span class="spinner" style="width:18px;height:18px"></span>Enregistrement…`;
   try{

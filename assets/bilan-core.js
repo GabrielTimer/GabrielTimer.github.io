@@ -34,10 +34,8 @@ export async function loadClinic(){
   await loadScript("/bilan-kine/entretien.js").catch(() => {});
   await loadScript("/bilan-kine/traitements.js").catch(() => {});
   K = new Function("return { MES, SEC, TYPES, Z, R, MAPPING, SRC, PROM, REG, MOTIF_REG: typeof MOTIF_REG !== 'undefined' ? MOTIF_REG : { 'Vertiges':'vertiges' }, MOTIFS: typeof MOTIFS !== 'undefined' ? MOTIFS : [], MOTIFS_FREQUENTS: typeof MOTIFS_FREQUENTS !== 'undefined' ? MOTIFS_FREQUENTS : [], MOTIF_INFO: typeof MOTIF_INFO !== 'undefined' ? MOTIF_INFO : {}, GUIDE: typeof GUIDE !== 'undefined' ? GUIDE : {}, TF: typeof TF !== 'undefined' ? TF : [], GUIDE_TF: typeof GUIDE_TF !== 'undefined' ? GUIDE_TF : {}, ENT: typeof ENT !== 'undefined' ? ENT : { G:[], REGQ:{} }, TX: typeof TX !== 'undefined' ? TX : null }")();
-  // Tests fonctionnels : même format que les mesures pour la comparaison [id, libellé, MID, sens]
-  K.TFM = K.TF.map(([k, nom, u, mid, dir]) => [k, `${nom} (${u})`, mid, dir]);
   K.sec = key => K.SEC.find(s => s[0] === key) || [key, key, []];
-  K0 = { REG:K.REG, GUIDE:K.GUIDE, ENT:K.ENT, TX:K.TX };
+  K0 = { REG:K.REG, GUIDE:K.GUIDE, ENT:K.ENT, TX:K.TX, TF:K.TF, GUIDE_TF:K.GUIDE_TF, SRC:K.SRC, SEC:K.SEC, TYPES:K.TYPES, MOTIFS:K.MOTIFS, MOTIFS_FREQUENTS:K.MOTIFS_FREQUENTS, MOTIF_REG:K.MOTIF_REG };
   appliquerPerso(K, await lirePerso());
   return K;
 }
@@ -47,7 +45,12 @@ export async function loadClinic(){
    Seules les parties modifiées sont rangées ; le reste vient des fichiers bilan-kine/*.js.
    Forme : { reg:{ genou:{ H, RF, RFm, T, note } }, guide:{ "Lachman":{ t, p, v, r } },
              entG:[…questions générales], entR:{ genou:[…questions de la région] },
-             tx:{ HYP:{ "genou:LCA":{…} }, REGION:{ genou:{…} }, MOTIF:{ "Lombalgie":{…} } } } */
+             tx:{ HYP:{ "genou:LCA":{…} }, REGION:{ genou:{…} }, MOTIF:{ "Lombalgie":{…} } },
+             tf:{ tf_tug:{ nom, u, mid, dir, g:{ t, n, v, src }, m:[motifs], off } } (tests fonctionnels modifiés, ajoutés ou retirés),
+             renom:{ genou:{ "ancien nom":"nouveau nom" } }, vieux:{ genou:[tests renommés ou retirés, pour relire les anciens bilans] },
+             src:{ clé:"référence" }, listes:{ atcd:[…], medic, obs, obj, plan, types },
+             motifs:{ plus:[{ nom, g, r, h, a }], off:[noms], freq:[noms] },
+             cp:{ HYP, MOTIF, COMMUN } (fiche conseils remise au patient), course:{ paliers, conseils… } (reprise de course) } */
 let K0 = null;
 const PERSO_LOCAL = "gt_bilan_perso";
 
@@ -74,14 +77,66 @@ export async function enregistrerPerso(o){
   K = null;   // le prochain loadClinic() relit tout
 }
 
+/** Remet à jour un contenu clinique déjà affiché (même objet) après un enregistrement. */
+export async function recharger(cible){ return Object.assign(cible, await loadClinic()); }
+
 /** Contenu d'origine (fichiers bilan-kine), sans les modifications du kiné. */
 export async function contenuOrigine(){ await loadClinic(); return K0; }
 
+/** Résultats de tests d'un bilan ({ nom:1 ou -1 }) avec les noms de tests actuels (tests renommés depuis). */
+export function nomsActuels(t, reg){
+  const m = K?.RENOM?.[reg];
+  if(!m || !t) return t || {};
+  return Object.fromEntries(Object.entries(t).map(([n, v]) => [m[n] || n, v]));
+}
+/** Tests d'une région, y compris ceux renommés ou retirés depuis : pour relire tous les bilans. */
+export const testsTous = r => r.T.concat((r.V || []).filter(v => !r.T.some(t => t[0] === v[0])));
+
+function appliquerTF(K, tf){
+  const tous = K0.TF.map(t => { const x = tf[t[0]]; return x?.nom ? [t[0], x.nom, x.u, x.mid, x.dir] : t; });
+  for(const [id, x] of Object.entries(tf)) if(x.nom && !K0.TF.some(t => t[0] === id)) tous.push([id, x.nom, x.u, x.mid, x.dir]);
+  K.TF_TOUS = tous;
+  K.TF = tous.filter(t => !tf[t[0]]?.off);
+  K.GUIDE_TF = { ...K0.GUIDE_TF };
+  tous.forEach(([id, nom]) => { if(tf[id]?.g) K.GUIDE_TF[nom] = tf[id].g; });
+  K.TF_MOTIFS = Object.fromEntries(Object.entries(tf).filter(([, x]) => Array.isArray(x.m)).map(([id, x]) => [id, x.m]));
+  // Même format que les mesures pour la comparaison [id, libellé, MID, sens] ; les tests retirés restent lisibles dans les anciens bilans
+  K.TFM = tous.map(([k, nom, u, mid, dir]) => [k, u ? `${nom} (${u})` : nom, mid, dir]);
+}
+
+function appliquerMotifs(K, m){
+  const off = new Set(m.off || []), plus = m.plus || [];
+  K.MOTIFS = K0.MOTIFS.map(([g, l]) => [g, l.filter(x => !off.has(x[0]))]);
+  K.MOTIF_REG = { ...K0.MOTIF_REG };
+  plus.forEach(p => {
+    let g = K.MOTIFS.find(x => x[0] === p.g);
+    if(!g) K.MOTIFS.push(g = [p.g || "Autres", []]);
+    g[1].push([p.nom, p.r || null, p.h || null, p.a || []]);
+    K.MOTIF_INFO[p.nom] = { g:p.g, r:p.r || null, h:p.h || null, a:p.a || [] };   // même objet que dans data.js : lu aussi par motifsEffectifs()
+    if(p.r) K.MOTIF_REG[p.nom] = p.r;
+  });
+  K.MOTIFS = K.MOTIFS.filter(x => x[1].length);
+  const noms = new Set(K.MOTIFS.flatMap(([, l]) => l.map(x => x[0])));
+  K.MOTIFS_FREQUENTS = (m.freq || K0.MOTIFS_FREQUENTS).filter(n => noms.has(n));
+}
+
 export function appliquerPerso(K, o){
-  if(!o || !K0) return K;
-  if(o.reg){
+  o = o || {};
+  appliquerTF(K, o.tf || {});
+  K.RENOM = o.renom || {};
+  K.CP_PERSO = o.cp || {};
+  if(o.src) K.SRC = { ...K0.SRC, ...o.src };
+  if(o.motifs) appliquerMotifs(K, o.motifs);
+  if(o.motifs || o.listes){
+    const l = { ...(o.listes || {}), patho: K.MOTIFS.flatMap(([, x]) => x.map(y => y[0])) };
+    K.SEC = K0.SEC.map(s => l[s[0]] ? [s[0], s[1], l[s[0]]] : s);
+    if(o.listes?.types) K.TYPES = o.listes.types;
+  }
+  if(o.reg || o.vieux || o.renom){
     K.REG = { ...K0.REG };
-    for(const [r, v] of Object.entries(o.reg)) if(K0.REG[r]) K.REG[r] = { ...K0.REG[r], ...v };
+    for(const [r, v] of Object.entries(o.reg || {})) if(K0.REG[r]) K.REG[r] = { ...K0.REG[r], ...v };
+    for(const [r, v] of Object.entries(o.vieux || {})) if(K0.REG[r]) K.REG[r] = { ...K.REG[r], V:v };
+    for(const [r, m] of Object.entries(o.renom || {})) if(K0.REG[r]?.CL) K.REG[r] = { ...K.REG[r], CL: { ...K0.REG[r].CL, items: K0.REG[r].CL.items.map(x => m[x] || x) } };
   }
   if(o.guide) K.GUIDE = { ...K0.GUIDE, ...o.guide };
   if(o.entG || o.entR) K.ENT = { ...K0.ENT, G: o.entG || K0.ENT.G, REGQ: { ...K0.ENT.REGQ, ...(o.entR || {}) } };
@@ -305,8 +360,8 @@ export function report(S, patient = {}, { prev = null, prevDate = "", initial = 
   Object.keys(S.pain || {}).filter(regionOf).concat(nomsVirtuels().filter(n => S.cl?.[n] && !(n in (S.pain || {})))).forEach(n => {
     const r = K.REG[regionOf(n) || "vertiges"], c = zoneRead(S, n);
     const rf = c.s.filter(x => r.RF.includes(x));
-    const tests = r.T.filter(t => c.t[t[0]]).map(t => t[0] + (c.t[t[0]] > 0 ? " positif (LR+ " + f1(t[2]) + ")" : " négatif (LR− " + f1(t[3]) + ")"));
-    const k = clusterText(r, c);
+    const tests = testsTous(r).filter(t => c.t[t[0]]).map(t => t[0] + (c.t[t[0]] > 0 ? " positif (LR+ " + f1(t[2]) + ")" : " négatif (LR− " + f1(t[3]) + ")"));
+    const k = clusterText(r, { ...c, t: nomsActuels(c.t, regionOf(n) || "vertiges") });
     add("Analyse · " + n, [
       ["Drapeaux rouges", rf.join(", ")],
       ["Tests", tests.join(" ; ")],

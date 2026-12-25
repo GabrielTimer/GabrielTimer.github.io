@@ -34,16 +34,17 @@ Application web de Gabriel LAVEAU, masseur-kinésithérapeute à Loudun. Les pat
 | Lien du bilan vers le « Manuel des preuves » (document Claude) | `assets/manuel.js` (adresse et onglets du manuel, correspondance hypothèse → fiche) ; affiché dans l'étape Traitement de `assets/bilan-guide.js` ; lien aussi dans `ressources.html` |
 | Mes résultats (part des patients qui progressent vraiment, par pathologie) | `assets/resultats.js`, affiché en bas de `stats.html` (`#resultats`) |
 | Calculette de symétrie (LSI) des tests de saut et de force ; conduite selon STarT Back | `calculLSI` dans `assets/tests-catalogue.js` (tests « (LSI) » de `bilan-kine/fonctionnels.js`) ; `CONDUITE_STARTBACK` dans `assets/questionnaires.js` |
-| Encouragements (paliers de séances avec un mot du kiné, série de jours, objectif de la semaine) | `assets/encouragements.js` (textes dans `PALIERS`) ; affichés dans `assets/pages/home.js` et `assets/pages/fin.js` |
+| Encouragements (paliers de séances avec un mot du kiné, série de jours, objectif de la semaine) | `assets/encouragements.js` (textes modifiables dans Réglages du cabinet ; `PALIERS` = origine) ; affichés dans `assets/pages/home.js` et `assets/pages/fin.js` |
 | Lecture des consignes à voix haute (séance) ; dictée vocale (espace kiné) | `assets/pages/timer.js` (`lireConsignes`) ; `assets/dictee.js` |
 | Avant la séance (résumé en haut de la fiche patient) | `avantSeanceHTML` dans `assets/pages/cloud.js` |
 | Contenu du bilan d'origine | `bilan-kine/data.js` (régions, tests, LR), `guide.js` (fiches techniques), `entretien.js` (questions), `traitements.js` (modèles proposés), `fonctionnels.js` (tests fonctionnels) ; modifiable depuis le site : page `contenu-bilan.html` |
+| Modifier, ajouter ou retirer un test depuis l'appli (fiche du test, page Tests, étape Tests du bilan) | `assets/tests-editeur.js` ; rangé dans `acces/bilan` (`tf`, `reg`, `guide`, `renom`, `vieux`, `src`, `motifs`, `listes`, `cp`, `course` : format décrit dans `assets/bilan-core.js`) ; un test renommé ou retiré reste lisible dans les anciens bilans (`vieux`, `testsTous`) |
 | Lettre au médecin, ordonnance, tableau des scores | `courrier.html`, `ordonnance.html`, `compte-rendu.html` |
 | Messages patients | `messages.html`, `assets/messages.js` |
 | Questionnaires (scores) | `questionnaires.html`, `assets/questionnaires.js` |
 | Fiches conseils | `conseils.html`, `assets/conseils-data.js`, `assets/fiches-patho.js` |
 | Recherche IA (Google Gemini gratuit) | `recherche-ia.html`, `assets/ia.js` |
-| Reprise de course (générateur + fiche PDF) | `programmescourse.html` (réglages en haut du script : paliers, hausses, conseils par pathologie), `coursepdf.html` (fiche A4, se resserre seule pour les longs programmes) |
+| Reprise de course (générateur + fiche PDF) | `programmescourse.html` (valeurs d'origine dans `REGLAGES`, modifiables depuis la page : bouton « Modifier les réglages »), `coursepdf.html` (fiche A4, se resserre seule pour les longs programmes) |
 | Réglages du cabinet | `reglages_cabinet.html`, `assets/settings.js` |
 | Respiration guidée : audios guidés (vraie voix) | liste : `respir/audios.json` ; fichiers : `respir/audio/` ; ajout et retrait sans code : `audios-respir.html` (Outils → Audios de la respiration, clé GitHub dans `acces/github`), qui dépose le fichier dans `respir/a-convertir/` ; la tâche `.github/workflows/audios-respir.yml` (+ `.github/scripts/audios-respir.mjs`) le compresse (ffmpeg, mono 64 kbit/s) et l'ajoute à la liste |
 | Hors connexion et mises à jour | `sw.js` (liste des fichiers mis de côté + `VERSION`) |

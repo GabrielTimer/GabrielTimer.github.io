@@ -11,7 +11,7 @@
 const norm = s => String(s ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
 const uniq = a => [...new Set(a.filter(Boolean))];
 
-export const isPostOp = S => (S.c?.patho || []).some(m => m === "Post-opératoire" || /^Post-op/.test(m)) || S.q?.debut === "Après une opération";
+export const isPostOp = S => (typeof globalThis.motifsEffectifs === "function" ? globalThis.motifsEffectifs(S.c?.patho || []) : (S.c?.patho || [])).some(m => m === "Post-opératoire" || /^Post-op/.test(m)) || S.q?.debut === "Après une opération";
 
 /* ---------- Profil ---------- */
 

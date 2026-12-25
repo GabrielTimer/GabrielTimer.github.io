@@ -303,7 +303,7 @@ const lieuTxt = l => l === "HEP" ? "HEP" : l === "CABINET" ? "dessins" : "";
 let actions = [];
 const act = fn => actions.push(fn) - 1;
 function testHTML(t, pourquoi){
-  return `<button class="ia-item" type="button" data-a="${act(() => D.TC.ficheTest(D.K, t.nom, t.kind))}">
+  return `<button class="ia-item" type="button" data-a="${act(() => D.TC.ficheTest(D.K, t.nom, t.kind, t.regionKey))}">
     <span class="ico">${icon(t.kind === "fonctionnel" ? "clock" : "stethoscope")}</span>
     <span class="main"><span class="t">${esc(t.nom)}${t.lrp != null ? `<span class="badge ${t.lrp >= 5 ? "ok" : ""}">LR+ ${esc(f1(t.lrp))}</span>` : ""}${t.lrm != null ? `<span class="badge ${t.lrm <= 0.2 ? "ok" : ""}">LR− ${esc(f1(t.lrm))}</span>` : ""}</span>
     <span class="s">${t.kind === "clinique" ? `${esc(t.region)} · ${esc((t.hyp || []).join(", "))}` : `Test fonctionnel${t.unite ? ` (${esc(t.unite)})` : ""}`}</span>

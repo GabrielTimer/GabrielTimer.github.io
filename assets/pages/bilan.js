@@ -100,6 +100,9 @@ if(draft && draft.S && typeof draft.S === "object" && (!saved || draft.at > (sav
   info = "Des modifications non enregistrées ont été retrouvées sur cet appareil et restaurées.";
 }
 S.f = S.f || {}; S.c = S.c || {}; S.pain = S.pain || {}; S.cl = S.cl || {};
+/* Tests renommés depuis ce bilan : on reprend leur nom actuel */
+const majNomsTests = () => Object.entries(S.cl).forEach(([n, c]) => { if(c?.t) c.t = B.nomsActuels(c.t, B.regionOf(n)); });
+majNomsTests();
 const ui = { view: S.view === "dos" ? "dos" : "face", sel: null };
 delete S.sel;
 
@@ -346,7 +349,7 @@ async function drawQReco(){
 let tfOuvert = false;
 function drawTF(){
   const box = $("#tf-box"); if(!box) return;
-  const reco = TC.tfRecommandes(S);
+  const reco = TC.tfRecommandes(S, K);
   const rempli = k => S.f[k] !== undefined && S.f[k] !== "";
   const champ = ([k, nom, u]) => `<div class="field"><label for="f-${k}"><button class="t-name" type="button" data-tf="${esc(nom)}" style="font-size:inherit">${icon("info")}${esc(nom)}</button> <span class="faint">(${esc(u)})</span>${TC.estLSI(nom) ? ` <button class="btn sm ghost" type="button" data-lsi="${esc(nom)}" style="min-height:0;padding:2px 8px">Calculer</button>` : ""}</label><input class="input" id="f-${k}" data-f="${k}" inputmode="decimal" value="${esc(S.f[k] ?? "")}"><span class="hint" data-prevm="${k}"></span></div>`;
   const haut = K.TF.filter(t => reco.has(t[0]) || rempli(t[0]));
@@ -551,7 +554,7 @@ app.addEventListener("click", async e => {
     $$(`[data-prog="${CSS.escape(d.prog)}"]`).forEach(x => x.setAttribute("aria-pressed", i < 0));
     changed(); return;
   }
-  if(d.info){ testSheet(d.info); return; }
+  if(d.info){ testSheet(d.info, B.regionOf(b.closest("[data-an]")?.dataset.an || "")); return; }
 
   if(b.id === "a-photos"){ ouvrirPhotosBilan(); return; }
   if(b.id === "a-done"){ leave(fiche); return; }
@@ -626,14 +629,24 @@ document.addEventListener("click", e => {
   TC.calculLSI(b.dataset.lsi, v => { if(!input) return; input.value = String(v).replace(".", ","); input.dispatchEvent(new Event("input", { bubbles:true })); });
 });
 
-function testSheet(n){ TC.ficheTest(K, n, "clinique"); }
+function testSheet(n, reg){ TC.ficheTest(K, n, "clinique", reg); }
+
+/* Test modifié ou ajouté depuis sa fiche : le bilan en cours se met à jour, sans rien perdre */
+let guide = null;
+document.addEventListener("testschange", () => {
+  majNomsTests();
+  const y = scrollY;
+  if(store.get("gt_bilan_mode", "guide") === "full"){ drawAnalysis(); drawTF(); }
+  else guide?.render();
+  window.scrollTo(0, y);
+});
 
 /* Entretien guidé (par défaut) ou vue complète */
 let L_toProgram = null;
 async function start(){
   if(store.get("gt_bilan_mode", "guide") === "full"){ render(); return; }
   const G = await import("../bilan-guide.js");
-  G.mountGuide(app, {
+  guide = G.mountGuide(app, {
     S, K, B, BC, TC, patient,
     photos: ouvrirPhotosBilan, majPhotos,
     bilanId: () => id,

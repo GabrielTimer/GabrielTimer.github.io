@@ -84,7 +84,7 @@ const TF_MOTIF = {
 };
 
 /** Tests fonctionnels recommandés pour un bilan : motifs cochés + zones douloureuses. Renvoie un Set d'id (dans l'ordre d'utilité). */
-export function tfRecommandes(S){
+export function tfRecommandes(S, K = null){
   const choisis = S?.c?.patho || [];
   const precis = choisis.filter(m => TF_MOTIF[m]);
   const out = new Set(precis.flatMap(m => TF_MOTIF[m]));
@@ -98,6 +98,12 @@ export function tfRecommandes(S){
        Fente en charge et préhension : la zone douloureuse suffit. */
     if(!t.z ? parMotif : (parMotif && (parZone || !zones.length)) || (parZone && t.zoneSeule)) out.add(id);
   }
+  /* Tests ajoutés ou modifiés par le kiné : ses propres motifs remplacent la règle d'origine */
+  for(const [id, l] of Object.entries(K?.TF_MOTIFS || {})){
+    const z = TF_TAGS[id];
+    out.delete(id);
+    if(l.some(m => choisis.includes(m)) || (z?.zoneSeule && zones.some(x => z.z.test(x)))) out.add(id);
+  }
   return out;
 }
 
@@ -110,13 +116,13 @@ export function catalogue(K){
         kind:"clinique", nom, region:r.n, regionKey:rk,
         hyp: hyps.map(h => r.H[h] || h),
         specs:[...new Set(hyps.flatMap(h => SPEC_HYP[h] || []))],
-        lrp, lrm, prec, src: K.SRC?.[src] || "", g: K.GUIDE?.[nom] || {}
+        lrp, lrm, prec, src: K.SRC?.[src] || src || "", g: K.GUIDE?.[nom] || {}
       });
     }
   }
   for(const [id, nom, unite, mid] of K.TF || []){
     const t = TF_TAGS[id] || { m:[], s:[] };
-    list.push({ kind:"fonctionnel", id, nom, unite, mid, region:"Fonction", specs:t.s, motifs:t.m, g: K.GUIDE_TF?.[nom] || {} });
+    list.push({ kind:"fonctionnel", id, nom, unite, mid, region:"Fonction", specs:t.s, motifs:K.TF_MOTIFS?.[id] || t.m, g: K.GUIDE_TF?.[nom] || {} });
   }
   return list;
 }
@@ -133,14 +139,15 @@ const CSS = `.tc-video{ position:relative; aspect-ratio:16/9; margin:4px 0 14px;
 let cssOk = false;
 const css = () => { if(cssOk) return; cssOk = true; const s = document.createElement("style"); s.textContent = CSS; document.head.append(s); };
 
-/** Ouvre la fiche d'un test (kind = "clinique" ou "fonctionnel"). */
-export function ficheTest(K, nom, kind){
+/** Ouvre la fiche d'un test (kind = "clinique" ou "fonctionnel" ; region = clé de la région, si connue).
+    Le titulaire y trouve aussi le bouton « Modifier » (assets/tests-editeur.js). */
+export function ficheTest(K, nom, kind, region = ""){
   css();
   const fonctionnel = kind === "fonctionnel" || (!K.GUIDE?.[nom] && K.GUIDE_TF?.[nom]);
   const g = (fonctionnel ? K.GUIDE_TF : K.GUIDE)?.[nom] || {};
   const yt = youtubeId(g.v);
   const recherche = "https://www.youtube.com/results?search_query=" + encodeURIComponent(nom + (fonctionnel ? " test" : " test kinésithérapie"));
-  const lien = g.v || recherche;
+  const lien = /^https?:\/\//i.test(g.v || "") ? g.v : recherche;
   const body = fonctionnel ? `
       ${videoBlock(g.v, nom)}
       ${g.t ? `<p><strong>Protocole</strong><br>${esc(g.t)}</p>` : ""}
@@ -148,15 +155,17 @@ export function ficheTest(K, nom, kind){
       ${g.src ? `<p class="hint">Références : ${esc(g.src)}</p>` : ""}
       <p class="hint">Valeurs de la littérature, à interpréter selon la population et le protocole utilisé.</p>` : `
       ${videoBlock(g.v, nom)}
-      ${g.t ? `<p><strong>Technique</strong><br>${esc(g.t)}</p>` : `<p class="muted">Description à compléter dans bilan-kine/guide.js.</p>`}
+      ${g.t ? `<p><strong>Technique</strong><br>${esc(g.t)}</p>` : `<p class="muted">Technique à compléter : bouton « Modifier ».</p>`}
       ${g.p ? `<p><strong>Positif si</strong><br>${esc(g.p)}</p>` : ""}
       ${g.i ? `<img src="/bilan-kine/${esc(g.i)}" alt="${esc(nom)}">` : ""}
       <p class="hint">Résumé pédagogique, à confronter à la technique que vous pratiquez.</p>`;
-  return openSheet({
+  const fiche = openSheet({
     title: nom,
     body: `<div class="g-sheet">${body}</div>`,
     foot: `${yt ? `<a class="btn" href="${esc(lien)}" target="_blank" rel="noopener">${icon("video")}Ouvrir sur YouTube</a>` : `<a class="btn" href="${esc(lien)}" target="_blank" rel="noopener">${icon("video")}${g.v ? "Voir la vidéo" : "Chercher une vidéo"}</a>`}${g.r ? `<a class="btn" href="${esc(g.r)}" target="_blank" rel="noopener">${icon("link")}Fiche de référence</a>` : ""}<button class="btn primary" type="button" data-close>Fermer</button>`
   });
+  import("./tests-editeur.js").then(E => E.boutonModifier(fiche, K, { nom, kind: fonctionnel ? "fonctionnel" : "clinique", region })).catch(e => console.warn(e));
+  return fiche;
 }
 
 /* ---------- Questionnaires conseillés pour un bilan ---------- */

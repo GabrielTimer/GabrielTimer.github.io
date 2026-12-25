@@ -1,12 +1,14 @@
 /* Encouragements du patient : paliers de séances (avec un mot du kiné), série de jours,
    objectif de la semaine. Calculés à partir des séances du patient, rien n'est enregistré à part.
-   Pour modifier un mot du kiné : changer le texte dans PALIERS. */
+   Les mots du kiné se modifient dans Réglages du cabinet → Fin de séance ; PALIERS = textes d'origine. */
+
+import { settings } from "./settings.js";
 
 const DAY = 86400000;
 const jour = t => { const d = new Date(t); d.setHours(0, 0, 0, 0); return d.getTime(); };
 
 /* [nombre de séances faites, mot du kiné] */
-export const PALIERS = [
+const PALIERS = [
   [1, "Première séance faite : le plus dur, c'est de commencer. Bravo !"],
   [5, "5 séances ! Votre corps commence déjà à s'adapter. Continuez comme ça."],
   [10, "10 séances : la régularité, c'est exactement ce qui fait la différence."],
@@ -17,12 +19,16 @@ export const PALIERS = [
   [100, "100 séances ! Un vrai cap. Merci pour votre confiance et votre persévérance."]
 ];
 
+/** Paliers en vigueur, écrits « 10 | Bravo ! » (un par ligne) dans les réglages. */
+export const lirePaliers = lignes => lignes.map(l => l.match(/^\s*(\d+)\s*\|\s*(.+)$/)).filter(Boolean).map(m => [+m[1], m[2].trim()]);
+export const paliers = () => Array.isArray(settings.messages.paliers) ? lirePaliers(settings.messages.paliers) : PALIERS;
+
 export const faites = seances => seances.filter(s => s.terminee && s.dateValidation);
 
 /** Palier atteint exactement par la dernière séance (ou null). */
 export function palierAtteint(seances){
   const n = faites(seances).length;
-  const p = PALIERS.find(([k]) => k === n);
+  const p = paliers().find(([k]) => k === n);
   return p ? { n, mot: p[1] } : null;
 }
 

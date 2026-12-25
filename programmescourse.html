@@ -28,7 +28,7 @@
 </head>
 <body>
 <main class="page" id="app">
-  <div class="page-head"><h1>Reprise de course</h1><p class="lead">Un programme progressif : d'abord l'alternance marche et course, puis la course continue, puis l'objectif. La progression suit la règle de la douleur.</p></div>
+  <div class="page-head"><h1>Reprise de course</h1><p class="lead">Un programme progressif : d'abord l'alternance marche et course, puis la course continue, puis l'objectif. La progression suit la règle de la douleur.</p><button class="btn sm" type="button" id="reglages-course" style="margin-top:10px" hidden></button></div>
 
   <section class="panel form-sec">
     <h2>Patient</h2>
@@ -42,7 +42,7 @@
     <div class="form-grid">
       <div class="field"><label for="objectif">Objectif</label><select class="select" id="objectif"><option value="30 min">Courir 30 min sans douleur</option><option>5 km</option><option selected>10 km</option><option>Semi</option></select></div>
       <div class="field"><label for="niveau">Niveau</label><select class="select" id="niveau"><option>Débutant</option><option selected>Reprise</option><option>Occasionnel</option><option>Régulier</option></select></div>
-      <div class="field"><label for="pathologie">Pathologie</label><select class="select" id="pathologie"><option>Aucune</option><option>Syndrome rotulien</option><option>Tendinopathie achilléenne</option><option>Fasciite plantaire</option><option>Lombalgie</option><option>Syndrome de l'essuie-glace</option><option>Périostite tibiale</option></select></div>
+      <div class="field"><label for="pathologie">Pathologie</label><select class="select" id="pathologie"><option>Aucune</option></select></div>
       <div class="field"><label for="sexe">Illustrations</label><select class="select" id="sexe"><option value="H" selected>Homme</option><option value="F">Femme</option></select></div>
       <div class="field"><label for="tempsActuel">Course continue actuelle, sans douleur (min)</label><input class="input" id="tempsActuel" type="number" inputmode="numeric" value="10" min="0" max="120"></div>
       <div class="field"><label for="allure">Allure en endurance (min/km)</label><input class="input" id="allure" type="number" inputmode="decimal" step="0.1" value="6" min="3" max="12"></div>
@@ -74,10 +74,10 @@
 <script type="module">
 /* =====================================================================
    Reprise de course : générateur de programme.
-   Tout ce qu'on peut vouloir ajuster est dans REGLAGES ci-dessous.
+   Valeurs d'origine dans REGLAGES ci-dessous ; modifiables depuis la page (bouton « Modifier les réglages »).
    Le calcul est dans planifier() ; la fiche PDF (coursepdf.html) affiche pdfData.
    ===================================================================== */
-import { $, $$, esc, icon, mountShell, registerSW, toast, confirmDialog } from "/assets/app.js";
+import { $, $$, esc, icon, mountShell, registerSW, toast, confirmDialog, openSheet } from "/assets/app.js";
 const { requireKine } = await import("/assets/kine.js");
 await requireKine();
 registerSW();
@@ -110,6 +110,16 @@ const REGLAGES = {
     "Périostite tibiale": "Terrain souple, petits pas. Pas de hausse de volume si douleur au tibia le lendemain."
   }
 };
+/* Réglages modifiés par le kiné (bouton « Modifier les réglages »), rangés avec le contenu du bilan (acces/bilan → course) */
+const ORIGINE = structuredClone(REGLAGES);
+const B = await import("/assets/bilan-core.js");
+Object.assign(REGLAGES, (await B.lirePerso().catch(() => null))?.course || {});
+function rendrePathologies(){
+  const s = $("#pathologie"), v = s.value;
+  s.innerHTML = ["Aucune", ...Object.keys(REGLAGES.conseils)].map(p => `<option>${esc(p)}</option>`).join("");
+  s.value = v === "Aucune" || REGLAGES.conseils[v] !== undefined ? v : "Aucune";
+}
+rendrePathologies();
 const JOURS = [[1, "Lun"], [2, "Mar"], [3, "Mer"], [4, "Jeu"], [5, "Ven"], [6, "Sam"], [0, "Dim"]];
 const NOMS_JOURS = { 0:"dimanche", 1:"lundi", 2:"mardi", 3:"mercredi", 4:"jeudi", 5:"vendredi", 6:"samedi" };
 const LETTRES = "ABCDE";
@@ -366,6 +376,54 @@ $("#generate").onclick = async () => {
   try{ await generer(true); }catch(e){ console.error(e); toast("Erreur lors de l'envoi : " + (e.message || e), { type:"err", duration:7000 }); }
   finally{ $("#generate").disabled = false; }
 };
+
+/* ---------- Réglages modifiables ---------- */
+function ouvrirReglages(){
+  const R = REGLAGES, n = x => String(x).replace(".", ",");
+  const ch = (id, l, v) => `<div class="field"><label for="rc-${id}">${l}</label><input class="input" id="rc-${id}" inputmode="decimal" value="${n(v)}"></div>`;
+  const s = openSheet({ title:"Réglages de la reprise de course", tall:true,
+    body:`<div class="stack" style="--gap:16px">
+      <div class="field"><label for="rc-pal">Paliers de l'alternance</label><textarea class="textarea" id="rc-pal" rows="8">${R.paliers.map(p => p.map(n).join(" / ")).join("\n")}</textarea><span class="hint">Un palier par ligne : minutes de course / minutes de marche / répétitions.</span></div>
+      <div class="form-grid">
+        ${ch("ech", "Échauffement (min)", R.echauffement)}${ch("cal", "Retour au calme (min)", R.retourCalme)}
+        ${ch("hausse", "Hausse par semaine, au plus (%)", Math.round(R.hausseMax * 100))}${ch("all", "Une semaine allégée toutes les … semaines", R.allegerTous)}
+      </div>
+      <div class="field"><label for="rc-dou">Règle de la douleur</label><textarea class="textarea" id="rc-dou" rows="4">${esc(R.douleur)}</textarea></div>
+      <div class="field"><label for="rc-con">Pathologies et conseils</label><textarea class="textarea" id="rc-con" rows="12">${esc(Object.entries(R.conseils).map(([k, v]) => `${k} : ${v}`).join("\n"))}</textarea><span class="hint">Une pathologie par ligne : nom : conseil. Ajoutez une ligne pour en créer une.</span></div>
+    </div>`,
+    foot:`<button class="btn" type="button" data-orig>${icon("history")}Réglages d'origine</button><button class="btn primary" type="button" data-ok>${icon("check")}Enregistrer</button>` });
+  const q = x => s.el.querySelector(x), num = v => parseFloat(String(v).replace(",", "."));
+  const enregistrer = async x => {
+    s.el.querySelectorAll("[data-ok], [data-orig]").forEach(b => b.disabled = true);
+    try{
+      const o = (await C.getAccesJSON("bilan")) || {};
+      if(x) o.course = x; else delete o.course;
+      await B.enregistrerPerso(o);
+      Object.assign(REGLAGES, structuredClone(ORIGINE), x || {});
+      rendrePathologies(); majApercu(); s.close();
+      toast(x ? "Réglages enregistrés." : "Réglages d'origine rétablis.", { type:"ok" });
+    }catch(e){ console.error(e); toast("Enregistrement impossible. Vérifiez la connexion et réessayez.", { type:"err" }); s.el.querySelectorAll("[data-ok], [data-orig]").forEach(b => b.disabled = false); }
+  };
+  q("[data-orig]").onclick = async () => { if(await confirmDialog({ title:"Revenir aux réglages d'origine ?", confirm:"Revenir à l'origine", danger:true })) enregistrer(null); };
+  q("[data-ok]").onclick = () => {
+    const err = m => toast(m, { type:"err", duration:6000 });
+    const lp = q("#rc-pal").value.split("\n").map(x => x.trim()).filter(Boolean), paliers = lp.map(l => l.split("/").map(num));
+    const k = paliers.findIndex(p => p.length !== 3 || p.some(x => !(x > 0)) || !Number.isInteger(p[2]));
+    if(!paliers.length || k >= 0) return err(k >= 0 ? `Palier à corriger : « ${lp[k]} ». Exemple : 2 / 1,5 / 6` : "Il faut au moins un palier.");
+    const e = num(q("#rc-ech").value), c = num(q("#rc-cal").value), h = num(q("#rc-hausse").value), a = num(q("#rc-all").value);
+    if(!(e >= 0 && e <= 30) || !(c >= 0 && c <= 30)) return err("Échauffement et retour au calme : entre 0 et 30 minutes.");
+    if(!(h >= 1 && h <= 30)) return err("Hausse par semaine : entre 1 et 30 %.");
+    if(!Number.isInteger(a) || a < 2 || a > 12) return err("Semaine allégée : un nombre entier entre 2 et 12.");
+    const conseils = {};
+    for(const l of q("#rc-con").value.split("\n").map(x => x.trim()).filter(Boolean)){
+      const m = l.match(/^(.+?)\s*:\s*(.+)$/);
+      if(!m) return err(`Conseil à corriger : « ${l} ». Exemple : Lombalgie : terrain régulier.`);
+      conseils[m[1]] = m[2];
+    }
+    enregistrer({ paliers, echauffement:e, retourCalme:c, hausseMax:h / 100, allegerTous:a, douleur:q("#rc-dou").value.trim() || ORIGINE.douleur, conseils });
+  };
+}
+if(C.estTitulaire()){ const b = $("#reglages-course"); b.hidden = false; b.innerHTML = `${icon("settings")}Modifier les réglages`; b.onclick = ouvrirReglages; }
 </script>
 </body>
 </html>

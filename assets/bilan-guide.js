@@ -265,7 +265,7 @@ export function mountGuide(app, ctx){
 
     tests(){
       const zs = zonesTestees();
-      const reco = TC.tfRecommandes(S);
+      const reco = TC.tfRecommandes(S, K);
       const tfAvant = prevS()?.f || {};
       const ordre = [...reco], rang = t => { const i = ordre.indexOf(t[0]); return i < 0 ? 99 : i; };
       const tfVu = t => reco.has(t[0]) || (S.f[t[0]] ?? "") !== "" || String(tfAvant[t[0]] ?? "") !== "";
@@ -276,7 +276,7 @@ export function mountGuide(app, ctx){
         const reg = regOfZone(n), r = K.REG[reg];
         if(!r) return "";
         const o = B.orientation(S, reg), score = Object.fromEntries(o.map(h => [h.k, h.score]));
-        const avant = prevS()?.cl?.[n]?.t || {};
+        const avant = B.nomsActuels(prevS()?.cl?.[n]?.t, reg);
         const pri = t => Math.max(0, ...t[1].map(k => score[k] || 0)) + (avant[t[0]] ? 10 : 0);   // suivi : tests déjà faits d'abord
         const T = r.T.slice().sort((a, b) => pri(b) - pri(a));
         const top = T.filter(t => pri(t) > 0), rest = T.filter(t => !pri(t));
@@ -284,7 +284,7 @@ export function mountGuide(app, ctx){
         const row = ([t, h, lrp, lrm]) => {
           const cur = c.t[t] || 0;
           return `<div class="g-test">
-            <button type="button" class="g-tname" data-ginfo="${esc(t)}">${esc(t)}${icon("info")}</button>
+            <button type="button" class="g-tname" data-ginfo="${esc(t)}" data-greg="${esc(reg)}">${esc(t)}${icon("info")}</button>
             <span class="g-tmeta">${avant[t] ? `<span class="badge ${avant[t] > 0 ? "warn" : ""}">avant ${avant[t] > 0 ? "+" : "−"}</span> ` : ""}${esc(h.map(x => r.H[x]).join(", "))}${lrp != null || lrm != null ? ` · LR+ ${B.f1(lrp)} · LR− ${B.f1(lrm)}` : ""}</span>
             <span class="g-ynb g-pm">${[[1, "+", "Positif"], [-1, "−", "Négatif"]].map(([v, l, a]) => `<button type="button" data-gtz="${esc(n)}" data-tn="${esc(t)}" data-v="${v}" aria-pressed="${cur === v}" aria-label="${a}">${l}</button>`).join("")}</span>
           </div>`;
@@ -306,7 +306,8 @@ export function mountGuide(app, ctx){
           <div class="mes-grid">${tf.map(([k, nom, u]) => `<div class="field"><label for="g-${k}"><button class="t-name" type="button" data-tf="${esc(nom)}" style="font-size:inherit">${icon("info")}${esc(nom)}</button> <span class="faint">(${esc(u)})${String(tfAvant[k] ?? "") !== "" ? ` · avant ${esc(tfAvant[k])}` : ""}</span>${/\(LSI\)/.test(nom) ? ` <button class="btn sm ghost" type="button" data-lsi="${esc(nom)}" style="min-height:0;padding:2px 8px">Calculer</button>` : ""}</label><input class="input" id="g-${k}" data-gf="${k}" inputmode="decimal" value="${esc(S.f[k] ?? "")}"></div>`).join("") || `<p class="g-hint">Aucun test fonctionnel particulier pour ce motif.</p>`}</div>
           ${tfAutres.length ? `<details class="g-more"><summary>Autres tests fonctionnels (${tfAutres.length})</summary><div class="mes-grid">${tfAutres.map(([k, nom, u]) => `<div class="field"><label for="g-${k}"><button class="t-name" type="button" data-tf="${esc(nom)}" style="font-size:inherit">${icon("info")}${esc(nom)}</button> <span class="faint">(${esc(u)})</span>${/\(LSI\)/.test(nom) ? ` <button class="btn sm ghost" type="button" data-lsi="${esc(nom)}" style="min-height:0;padding:2px 8px">Calculer</button>` : ""}</label><input class="input" id="g-${k}" data-gf="${k}" inputmode="decimal" value="${esc(S.f[k] ?? "")}"></div>`).join("")}</div></details>` : ""}
         </section>` : ""}
-        <button type="button" class="btn ghost sm" data-gapprof>${icon("eye")}${S.approf ? "Ne montrer que les tests liés au motif" : "Voir tous les tests de la région (y compris sans lien avec le motif)"}</button>`;
+        <button type="button" class="btn ghost sm" data-gapprof>${icon("eye")}${S.approf ? "Ne montrer que les tests liés au motif" : "Voir tous les tests de la région (y compris sans lien avec le motif)"}</button>
+        <button type="button" class="btn ghost sm" data-gaddtest>${icon("plus")}Ajouter un test à l'appli</button>`;
     },
 
     synthese(){
@@ -595,7 +596,8 @@ export function mountGuide(app, ctx){
       t[d.tn] === v ? delete t[d.tn] : (t[d.tn] = v);
       changed(); refresh(); return;
     }
-    if(d.ginfo){ TC.ficheTest(K, d.ginfo, "clinique"); return; }
+    if("gaddtest" in d){ import("./tests-editeur.js").then(E => E.ajouterTest(K, { motifs: S.c.patho || [], region: regions()[0] || "" })); return; }
+    if(d.ginfo){ TC.ficheTest(K, d.ginfo, "clinique", d.greg); return; }
     if(d.tf){ TC.ficheTest(K, d.tf, "fonctionnel"); return; }
 
     if(d.gtx){

@@ -33,6 +33,7 @@
   .cb-sec{ margin:18px 0 8px; font-size:var(--fs-md); display:flex; align-items:center; gap:8px; }
   .cb-bar{ position:sticky; bottom:0; z-index:4; display:flex; gap:10px; flex-wrap:wrap; align-items:center; padding:12px 0 max(12px, env(safe-area-inset-bottom)); background:linear-gradient(transparent, var(--bg) 30%); }
   .cb-bar .sp{ flex:1; }
+  @media (max-width:959px){ .cb-bar{ bottom:calc(var(--nav-h) + env(safe-area-inset-bottom)); padding-bottom:12px; } }
   .cb-lock{ font-size:var(--fs-xs); color:var(--ink-3); margin-top:6px; }
   .cb-rowlist{ display:flex; flex-direction:column; gap:6px; }
   .cb-row{ display:flex; gap:6px; align-items:center; }
@@ -54,6 +55,7 @@ registerSW();
 mountShell({ role:"kine", active:"", back:"history" });
 const C = await import("/assets/cloud.js");
 const B = await import("/assets/bilan-core.js");
+const E = await import("/assets/tests-editeur.js");
 const TIT = C.estTitulaire();
 
 const K = await B.loadClinic();
@@ -78,6 +80,9 @@ $("#dl-modeles").innerHTML = NOMS.map(n => `<option value="${esc(n)}"></option>`
 const NOMSET = new Set(NOMS);
 
 const REGS = Object.entries(K0.REG).map(([k, r]) => [k, r.n]);
+/* Fiche conseils remise au patient (bilan-kine/conseils-patient.js) */
+await new Promise((ok, ko) => { const x = document.createElement("script"); x.src = "/bilan-kine/conseils-patient.js"; x.onload = ok; x.onerror = ko; document.head.append(x); });
+const CP0 = new Function("return CP")();
 let onglet = "tests", reg = REGS[0][0], regQ = REGS[0][0], txSec = "HYP", txKey = "";
 let travail = null;   // copie en cours de modification de la partie affichée
 let modifie = false;
@@ -87,17 +92,17 @@ function page(){
   app.innerHTML = `
     <div class="page-head">
       <h1>Contenu du bilan</h1>
-      <p class="lead">Modifiez vous-même les tests, les questions de l'entretien et les traitements proposés en fin de bilan. Vos modifications s'appliquent à tous vos bilans, sur tous vos appareils.${TIT ? "" : " Seul le titulaire du cabinet peut enregistrer des modifications."}</p>
+      <p class="lead">Modifiez vous-même tout ce que le bilan propose : tests, questions, traitements, motifs, listes et fiche du patient. Vos modifications s'appliquent à tous vos bilans, sur tous vos appareils.${TIT ? "" : " Seul le titulaire du cabinet peut enregistrer des modifications."}</p>
     </div>
-    <div class="segmented cb-tabs" role="tablist">
-      ${[["tests", "Tests par région"], ["entretien", "Questions de l'entretien"], ["tx", "Traitement proposé"]].map(([k, l]) => `<button type="button" role="tab" data-tab="${k}" aria-pressed="${onglet === k}" aria-selected="${onglet === k}">${l}</button>`).join("")}
+    <div class="chips cb-tabs" role="tablist">
+      ${[["tests", "Tests par région"], ["entretien", "Questions de l'entretien"], ["tx", "Traitement proposé"], ["motifs", "Motifs"], ["listes", "Listes et sources"], ["fiche", "Fiche remise au patient"]].map(([k, l]) => `<button class="chip" type="button" role="tab" data-tab="${k}" aria-pressed="${onglet === k}" aria-selected="${onglet === k}">${l}</button>`).join("")}
     </div>
     <div id="vue"></div>`;
   $$("[data-tab]").forEach(b => b.onclick = async () => {
     if(modifie && !(await confirmDialog({ title:"Quitter sans enregistrer ?", message:"Vos modifications de cette partie seront perdues.", confirm:"Quitter" }))) return;
     onglet = b.dataset.tab; modifie = false; page();
   });
-  ({ tests:vueTests, entretien:vueEntretien, tx:vueTx })[onglet]();
+  ({ tests:vueTests, entretien:vueEntretien, tx:vueTx, motifs:vueMotifs, listes:vueListes, fiche:vueFiche })[onglet]();
 }
 const barre = (estPerso) => `<div class="cb-bar">
     ${TIT ? `<button class="btn primary" type="button" id="save" disabled>${icon("check")}Enregistrer</button>` : ""}
@@ -112,8 +117,9 @@ function suivre(root){
 async function sauver(maj, msg){
   const s = $("#save"); if(s){ s.disabled = true; s.textContent = "Enregistrement…"; }
   try{
-    const n = clone(O); maj(n);
+    const n = (await C.getAccesJSON("bilan")) || {}; maj(n);   // dernière version enregistrée, pour ne rien écraser
     await B.enregistrerPerso(n);
+    await B.recharger(K);   // sinon la page réafficherait l'ancien contenu
     O = n; modifie = false;
     toast(msg || "Enregistré. Les prochains bilans utilisent ce contenu.", { type:"ok" });
     page();
@@ -141,6 +147,7 @@ function vueTests(){
   $("#vue").innerHTML = `
     <div class="cb-pick"><select class="select cb-nav" id="reg" aria-label="Région">${REGS.map(([k, n]) => `<option value="${k}" ${k === reg ? "selected" : ""}>${esc(n)}${O.reg?.[k] ? " (modifié)" : ""}</option>`).join("")}</select>
       ${perso ? `<span class="cb-mod">Modifié par vous</span>` : ""}</div>
+    <p class="hint" style="margin:0 0 6px">Pour changer un seul test ou sa vidéo, ou pour les tests fonctionnels (TUG, Tinetti…), le plus simple est la page <a href="/tests.html">Tests</a>.</p>
     <div id="form">
       <h2 class="cb-sec">${icon("target")}Hypothèses</h2>
       <div class="cb-rowlist">${Object.entries(W.H).map(([k, l]) => `<div class="cb-row"><input class="input" data-h="${esc(k)}" value="${esc(l)}" aria-label="Hypothèse ${esc(k)}"></div>`).join("")}</div>
@@ -168,7 +175,7 @@ function vueTests(){
           </details>
         </div>`).join("")}</div>
       ${TIT ? `<p><button class="btn" type="button" id="addT">${icon("plus")}Ajouter un test</button></p>` : ""}
-      <p class="hint">Renommer un test garde sa fiche technique. Les bilans déjà enregistrés gardent l'ancien nom.</p>
+      <p class="hint">Renommer un test garde sa fiche technique. Les bilans déjà enregistrés gardent leurs résultats.</p>
     </div>
     ${barre(perso)}`;
   const form = $("#form");
@@ -189,7 +196,7 @@ function vueTests(){
       ["t", "p", "v"].forEach(k => { const v = $(`[data-g=${k}]`, card).value.trim(); if(v) t.g[k] = v; else delete t.g[k]; });
     });
   };
-  const refaire = () => { lire(); modifie = true; vueTests(); $("#save") && ($("#save").disabled = false); };
+  const refaire = () => { modifie = true; vueTests(); $("#save") && ($("#save").disabled = false); };
   $$("[data-up]", form).forEach(b => b.onclick = () => { lire(); deplacer(W.T, +b.dataset.up, -1); refaire(); });
   $$("[data-down]", form).forEach(b => b.onclick = () => { lire(); deplacer(W.T, +b.dataset.down, 1); refaire(); });
   $$("[data-del]", form).forEach(b => b.onclick = async () => {
@@ -212,8 +219,12 @@ function vueTests(){
     if(vides.length){ toast("Chaque test doit avoir un nom.", { type:"err" }); return; }
     const noms = W.T.map(t => t.nom);
     if(new Set(noms).size !== noms.length){ toast("Deux tests ont le même nom.", { type:"err" }); return; }
+    const restants = new Set(W.T.map(t => t.orig).filter(Boolean));
     sauver(n => {
       n.reg ||= {}; n.guide ||= {};
+      /* Tests renommés ou retirés : gardés pour relire les anciens bilans */
+      K.REG[reg].T.forEach(l => { if(!restants.has(l[0])) E.garderAncien(n, reg, l); });
+      W.T.forEach(t => { if(t.orig && t.orig !== t.nom) E.garderAncien(n, reg, K.REG[reg].T.find(l => l[0] === t.orig), t.nom); });
       n.reg[reg] = { H: W.H, RF: W.RF, RFm: W.RFm, T: W.T.map(t => [t.nom, t.hyp, t.lrp, t.lrm, t.src || null, t.prec]) };
       W.T.forEach(t => {
         if(t.orig && t.orig !== t.nom) delete n.guide[t.orig];
@@ -224,7 +235,7 @@ function vueTests(){
   });
   $("#orig") && ($("#orig").onclick = async () => {
     if(!(await confirmDialog({ title:"Revenir au contenu d'origine ?", message:`Vos modifications des tests « ${K0.REG[reg].n} » seront effacées.`, confirm:"Revenir à l'origine", danger:true }))) return;
-    sauver(n => { delete n.reg?.[reg]; K0.REG[reg].T.forEach(t => delete n.guide?.[t[0]]); (O.reg?.[reg]?.T || []).forEach(t => delete n.guide?.[t[0]]); }, "Contenu d'origine rétabli.");
+    sauver(n => { E.retourOrigine(n, reg, K, K0); delete n.reg?.[reg]; K0.REG[reg].T.forEach(t => delete n.guide?.[t[0]]); (O.reg?.[reg]?.T || []).forEach(t => delete n.guide?.[t[0]]); }, "Contenu d'origine rétabli.");
   });
 }
 
@@ -277,7 +288,7 @@ function vueEntretien(){
       q[1] = $("[data-f=txt]", c).value.trim() || q[1];
       const w = {}; $$("[data-w]", c).forEach(x => { const v = Math.max(0, Math.min(3, parseInt(x.value, 10) || 0)); if(v) w[x.dataset.w] = v; }); q[2] = w; });
   };
-  const refaire = () => { lire(); modifie = true; vueEntretien(); $("#save") && ($("#save").disabled = false); };
+  const refaire = () => { modifie = true; vueEntretien(); $("#save") && ($("#save").disabled = false); };
   $$("[data-up]", form).forEach(b => b.onclick = () => { lire(); deplacer(W.G, +b.dataset.up, -1); refaire(); });
   $$("[data-down]", form).forEach(b => b.onclick = () => { lire(); deplacer(W.G, +b.dataset.down, 1); refaire(); });
   $$("[data-rup]", form).forEach(b => b.onclick = () => { lire(); deplacer(W.R, +b.dataset.rup, -1); refaire(); });
@@ -314,7 +325,7 @@ function vueEntretien(){
 function vueTx(){
   const SECS = { HYP:"Selon l'hypothèse retenue", REGION:"Selon la région", MOTIF:"Selon le motif de consultation" };
   const libelle = (sec, k) => sec === "HYP" ? (() => { const [r, h] = k.split(":"); return `${K.REG[r]?.n || r} : ${K.REG[r]?.H?.[h] || h}`; })() : sec === "REGION" ? (K.REG[k]?.n || k) : k;
-  const cles = Object.keys(K0.TX?.[txSec] || {}).sort((a, b) => libelle(txSec, a).localeCompare(libelle(txSec, b), "fr"));
+  const cles = [...new Set([...Object.keys(K0.TX?.[txSec] || {}), ...(txSec === "HYP" ? Object.entries(K.REG).flatMap(([r, x]) => Object.keys(x.H).map(h => `${r}:${h}`)) : txSec === "MOTIF" ? K.MOTIFS.flatMap(([, l]) => l.map(x => x[0])) : [])])].sort((a, b) => libelle(txSec, a).localeCompare(libelle(txSec, b), "fr"));
   if(!cles.includes(txKey)) txKey = cles[0];
   const e = K.TX[txSec][txKey] || {};
   if(!modifie || !travail || travail.k !== txSec + txKey) travail = { k: txSec + txKey, e: clone(e) };
@@ -349,7 +360,7 @@ function vueTx(){
     }
     $$("[data-list]", form).forEach(l => { const v = $$("[data-m]", l).map(x => x.value.trim()).filter(Boolean); if(v.length) W[l.dataset.list] = v; else delete W[l.dataset.list]; });
   };
-  const refaire = () => { lire(); modifie = true; vueTx(); $("#save") && ($("#save").disabled = false); };
+  const refaire = () => { modifie = true; vueTx(); $("#save") && ($("#save").disabled = false); };
   $$("[data-mdel]", form).forEach(b => b.onclick = () => { lire(); const [f, i] = b.dataset.mdel.split(":"); W[f].splice(+i, 1); refaire(); });
   $$("[data-madd]", form).forEach(b => b.onclick = () => { lire(); const f = b.dataset.madd; (W[f] ||= []).push(""); refaire(); const l = $$(`[data-list=${f}] [data-m]`); l[l.length - 1]?.focus(); });
   $("#txsec").onchange = async ev => { if(modifie && !(await confirmDialog({ title:"Changer sans enregistrer ?", confirm:"Changer" }))){ ev.target.value = txSec; return; } txSec = ev.target.value; txKey = ""; modifie = false; travail = null; vueTx(); };
@@ -360,12 +371,153 @@ function vueTx(){
     if(inconnus.length) toast(`Modèle introuvable : ${inconnus.join(", ")}. Vérifiez le nom.`, { type:"err", duration:7000 });
     sauver(n => {
       n.tx ||= {}; n.tx[txSec] ||= {};
-      if(memes(W, K0.TX[txSec][txKey])) delete n.tx[txSec][txKey]; else n.tx[txSec][txKey] = W;
+      if(memes(W, K0.TX[txSec][txKey] || {})) delete n.tx[txSec][txKey]; else n.tx[txSec][txKey] = W;
     });
   });
   $("#orig") && ($("#orig").onclick = async () => {
     if(await confirmDialog({ title:"Revenir au traitement d'origine ?", message:libelle(txSec, txKey), confirm:"Revenir à l'origine", danger:true })) sauver(n => { delete n.tx?.[txSec]?.[txKey]; }, "Contenu d'origine rétabli.");
   });
+}
+
+/* ================= Motifs ================= */
+function vueMotifs(){
+  if(!modifie || !travail || !travail.motifs) travail = { motifs:true, plus: clone(O.motifs?.plus || []), off: new Set(O.motifs?.off || []), freq: new Set(O.motifs?.freq || K0.MOTIFS_FREQUENTS) };
+  const W = travail, ed = W.ed;
+  const groupes = [...new Set([...K0.MOTIFS.map(x => x[0]), ...W.plus.map(p => p.g)])];
+  const parents = [...new Set(K0.MOTIFS.flatMap(([, l]) => l.map(x => x[0])))];
+  const ligne = (n, pi = -1) => `<div class="cb-row"><strong style="flex:1;min-width:0">${esc(n)}</strong>
+      ${pi >= 0 ? (TIT ? `<button class="icon-btn sm" type="button" data-medit="${pi}" aria-label="Modifier ${esc(n)}">${icon("edit")}</button><button class="icon-btn sm" type="button" data-mdel="${pi}" aria-label="Supprimer ${esc(n)}">${icon("trash")}</button>` : "")
+        : `<label class="small"><input type="checkbox" data-vis="${esc(n)}" ${W.off.has(n) ? "" : "checked"}> Affiché</label>`}
+      <label class="small"><input type="checkbox" data-freq="${esc(n)}" ${W.freq.has(n) ? "checked" : ""}> Fréquent</label></div>`;
+  $("#vue").innerHTML = `
+    <div id="form">
+      <p class="hint" style="margin-top:0">« Fréquent » met le motif en tête de liste dans le bilan. Un motif masqué reste lisible dans les anciens bilans.</p>
+      ${TIT ? `<div class="cb-card"><h2 class="cb-sec" style="margin-top:0">${icon(ed != null ? "edit" : "plus")}${ed != null ? "Modifier ce motif" : "Ajouter un motif"}</h2>
+        <div class="cb-grid">
+          <label>Nom du motif<input class="input" id="mo-n" placeholder="Ex. Syndrome du piriforme"></label>
+          <label>Groupe<input class="input" id="mo-g" list="dl-grp" placeholder="Choisir ou écrire"><datalist id="dl-grp">${groupes.map(g => `<option value="${esc(g)}"></option>`).join("")}</datalist></label>
+          <label>Région testée<select class="select" id="mo-r"><option value="">Aucune</option>${REGS.map(([k, n]) => `<option value="${k}">${esc(n)}</option>`).join("")}</select></label>
+          <label>Hypothèse orientée<select class="select" id="mo-h"></select></label>
+          <label>Se comporte comme<select class="select" id="mo-a"><option value="">Aucun</option>${parents.map(p => `<option>${esc(p)}</option>`).join("")}</select></label>
+        </div>
+        <p class="hint">« Se comporte comme » reprend les tests, modèles et conseils d'un motif existant.</p>
+        <p><button class="btn sm" type="button" id="mo-ok">${icon("check")}${ed != null ? "Valider" : "Ajouter à la liste"}</button></p></div>` : ""}
+      ${groupes.map(g => { const l = (K0.MOTIFS.find(x => x[0] === g) || [g, []])[1]; return `<h2 class="cb-sec">${esc(g)}</h2><div class="cb-rowlist">${l.map(x => ligne(x[0])).join("")}${W.plus.map((p, i) => p.g === g ? ligne(p.nom, i) : "").join("")}</div>`; }).join("")}
+    </div>
+    ${barre(!!O.motifs)}`;
+  const form = $("#form");
+  suivre(form);
+  const refaire = () => { modifie = true; vueMotifs(); $("#save") && ($("#save").disabled = false); };
+  $$("[data-vis]", form).forEach(c => c.addEventListener("change", () => c.checked ? W.off.delete(c.dataset.vis) : W.off.add(c.dataset.vis)));
+  $$("[data-freq]", form).forEach(c => c.addEventListener("change", () => c.checked ? W.freq.add(c.dataset.freq) : W.freq.delete(c.dataset.freq)));
+  if(TIT){
+    const hyps = v => { const r = $("#mo-r").value; $("#mo-h").innerHTML = `<option value="">Aucune</option>` + Object.entries(K.REG[r]?.H || {}).map(([k, l]) => `<option value="${esc(k)}" ${k === v ? "selected" : ""}>${esc(l)}</option>`).join(""); };
+    const p = ed != null ? W.plus[ed] : null;
+    if(p){ $("#mo-n").value = p.nom; $("#mo-g").value = p.g; $("#mo-r").value = p.r || ""; $("#mo-a").value = p.a?.[0] || ""; }
+    hyps(p?.h); $("#mo-r").onchange = () => hyps();
+    $("#mo-ok").onclick = () => {
+      const nom = $("#mo-n").value.trim().replace(/\s+/g, " ");
+      if(!nom){ toast("Donnez un nom au motif.", { type:"err" }); $("#mo-n").focus(); return; }
+      if(parents.includes(nom) || W.plus.some((x, i) => x.nom === nom && i !== ed)){ toast("Ce motif existe déjà.", { type:"err" }); return; }
+      const a = $("#mo-a").value;
+      const m = { nom, g: $("#mo-g").value.trim() || "Autres", r: $("#mo-r").value, h: $("#mo-h").value, a: a ? [a, ...(K.MOTIF_INFO[a]?.a || [])] : [] };
+      if(p){ if(W.freq.delete(p.nom)) W.freq.add(nom); W.plus[ed] = m; } else W.plus.push(m);
+      delete W.ed; refaire();
+    };
+    $$("[data-medit]", form).forEach(b => b.onclick = () => { W.ed = +b.dataset.medit; refaire(); $("#mo-n").focus(); });
+    $$("[data-mdel]", form).forEach(b => b.onclick = async () => {
+      const i = +b.dataset.mdel;
+      if(!(await confirmDialog({ title:`Supprimer « ${W.plus[i].nom} » ?`, message:"Il ne sera plus proposé. Les anciens bilans le gardent.", confirm:"Supprimer", danger:true }))) return;
+      W.freq.delete(W.plus[i].nom); W.plus.splice(i, 1); delete W.ed; refaire();
+    });
+    $("#save").onclick = () => {
+      if($("#mo-n").value.trim()){ toast("Touchez d'abord « " + $("#mo-ok").textContent.trim() + " » pour le motif en cours, ou effacez son nom.", { type:"err", duration:6000 }); return; }
+      const ordre = [...K0.MOTIFS_FREQUENTS, ...W.freq].filter((x, i, l) => W.freq.has(x) && l.indexOf(x) === i);
+      sauver(n => { n.motifs = { plus:W.plus, off:[...W.off] }; if(!memes(ordre, K0.MOTIFS_FREQUENTS)) n.motifs.freq = ordre; if(!W.plus.length && !W.off.size && !n.motifs.freq) delete n.motifs; });
+    };
+    $("#orig") && ($("#orig").onclick = async () => { if(await confirmDialog({ title:"Revenir aux motifs d'origine ?", message:"Vos motifs ajoutés seront retirés de la liste.", confirm:"Revenir à l'origine", danger:true })) sauver(n => { delete n.motifs; }, "Motifs d'origine rétablis."); });
+  }
+}
+
+/* ================= Listes à cocher et sources ================= */
+const LISTES = [["atcd", "Antécédents"], ["medic", "Médicaments"], ["obs", "Observation (boiterie, raideur…)"], ["obj", "Objectifs"], ["plan", "Traitement prévu"], ["types", "Types de douleur"]];
+/* L'appli reconnaît ces choix mot pour mot : ils restent toujours dans la liste */
+const FIXES = { types:["Neuropathique"], medic:["Aucune"] };
+function vueListes(){
+  const orig = k => k === "types" ? K0.TYPES : K0.SEC.find(s => s[0] === k)[2];
+  if(!modifie || !travail || !travail.src) travail = { src: Object.entries(K.SRC).map(([k, t]) => ({ k, t, perso: !(k in K0.SRC) })) };
+  const W = travail;
+  $("#vue").innerHTML = `
+    <div id="form">
+      <h2 class="cb-sec">${icon("list")}Choix proposés dans le bilan</h2>
+      <p class="hint" style="margin-top:0">Un choix par ligne. Pour en ajouter un, écrivez-le sur une nouvelle ligne.</p>
+      ${LISTES.map(([k, l]) => `<label class="cb-lab" style="margin-top:12px"><span>${l} ${O.listes?.[k] ? `<span class="cb-mod">Modifié par vous</span>` : ""}</span><textarea class="textarea" data-liste="${k}" rows="6">${esc((W.l?.[k] || O.listes?.[k] || orig(k)).join("\n"))}</textarea></label>`).join("")}
+      <h2 class="cb-sec">${icon("book")}Sources des tests</h2>
+      <p class="hint" style="margin-top:0">Références proposées quand vous modifiez un test.</p>
+      ${TIT ? `<p><button class="btn sm" type="button" id="src-add">${icon("plus")}Ajouter une source</button></p>` : ""}
+      <div class="cb-rowlist">${W.src.map((x, i) => `<div class="cb-row"><textarea class="textarea" style="min-height:52px;flex:1" rows="2" data-src="${i}" aria-label="Source">${esc(x.t)}</textarea>${x.perso && TIT ? `<button class="icon-btn sm" type="button" data-srcdel="${i}" aria-label="Supprimer">${icon("trash")}</button>` : ""}</div>`).join("")}</div>
+    </div>
+    ${barre(!!(O.listes || O.src))}`;
+  const form = $("#form");
+  suivre(form);
+  const lire = () => { W.l = {}; $$("[data-liste]", form).forEach(t => W.l[t.dataset.liste] = [...new Set(lignes(t.value))]); $$("[data-src]", form).forEach(t => W.src[+t.dataset.src].t = t.value.trim()); };
+  const refaire = () => { modifie = true; vueListes(); $("#save").disabled = false; };
+  $("#src-add") && ($("#src-add").onclick = () => { lire(); W.src.unshift({ k:"p" + Date.now().toString(36), t:"", perso:true }); refaire(); $("[data-src='0']").focus(); });
+  $$("[data-srcdel]", form).forEach(b => b.onclick = () => {
+    lire(); const x = W.src[+b.dataset.srcdel];
+    const u = Object.values(K.REG).flatMap(r => r.T).filter(t => t[4] === x.k).map(t => t[0]);
+    if(u.length){ toast(`Source utilisée par : ${u.join(", ")}. Changez d'abord la source de ce test.`, { type:"err", duration:7000 }); return; }
+    W.src.splice(+b.dataset.srcdel, 1); refaire();
+  });
+  $("#save") && ($("#save").onclick = () => {
+    lire();
+    Object.entries(FIXES).forEach(([k, l]) => l.forEach(x => { if(!W.l[k].includes(x)){ W.l[k].push(x); toast(`« ${x} » est gardé : l'appli s'en sert.`); } }));
+    sauver(n => {
+      n.listes ||= {}; n.src = {};
+      LISTES.forEach(([k]) => { if(!W.l[k].length || memes(W.l[k], orig(k))) delete n.listes[k]; else n.listes[k] = W.l[k]; });
+      W.src.forEach(x => { if(x.t && x.t !== K0.SRC[x.k]) n.src[x.k] = x.t; });
+    });
+  });
+  $("#orig") && ($("#orig").onclick = async () => {
+    if(!(await confirmDialog({ title:"Revenir aux listes d'origine ?", message:"Vos listes reprennent leur contenu d'origine. Les sources que vous avez ajoutées sont gardées.", confirm:"Revenir à l'origine", danger:true }))) return;
+    sauver(n => { delete n.listes; Object.keys(n.src || {}).forEach(k => { if(k in K0.SRC) delete n.src[k]; }); }, "Listes d'origine rétablies.");
+  });
+}
+
+/* ================= Fiche conseils remise au patient ================= */
+let fiSec = "HYP", fiKey = "";
+const FI_COMMUN = { generic:"Fiche générale (aucun motif reconnu)", douleur:"Douleur pendant les exercices", irritHaute:"Douleur encore vive", chronique:"Douleur ancienne", jaunes:"Patient inquiet", programme:"Phrase sur l'application" };
+function vueFiche(){
+  const SECS = { HYP:"Selon l'hypothèse retenue", MOTIF:"Selon le motif", COMMUN:"Textes communs" };
+  const lib = k => fiSec === "HYP" ? `${K.REG[k.split(":")[0]]?.n} : ${K.REG[k.split(":")[0]]?.H?.[k.split(":")[1]] || k}` : fiSec === "COMMUN" ? FI_COMMUN[k] || k : k;
+  const cles = [...new Set([...Object.keys(CP0[fiSec]), ...(fiSec === "HYP" ? Object.entries(K.REG).flatMap(([r, x]) => Object.keys(x.H).map(h => `${r}:${h}`)) : fiSec === "MOTIF" ? K.MOTIFS.flatMap(([, l]) => l.map(x => x[0])) : [])])];
+  if(fiSec !== "COMMUN") cles.sort((a, b) => lib(a).localeCompare(lib(b), "fr"));
+  if(!cles.includes(fiKey)) fiKey = cles[0];
+  const e = O.cp?.[fiSec]?.[fiKey] ?? CP0[fiSec][fiKey] ?? {}, perso = O.cp?.[fiSec]?.[fiKey] !== undefined, simple = typeof e === "string";
+  $("#vue").innerHTML = `
+    <div class="cb-pick">
+      <select class="select cb-nav" id="fisec" aria-label="Type">${Object.entries(SECS).map(([k, l]) => `<option value="${k}" ${k === fiSec ? "selected" : ""}>${l}</option>`).join("")}</select>
+      <select class="select cb-nav" id="fikey" aria-label="Fiche">${cles.map(k => `<option value="${esc(k)}" ${k === fiKey ? "selected" : ""}>${esc(lib(k))}${O.cp?.[fiSec]?.[k] !== undefined ? " (modifié)" : CP0[fiSec][k] === undefined ? " (vide)" : ""}</option>`).join("")}</select>
+      ${perso ? `<span class="cb-mod">Modifié par vous</span>` : ""}
+    </div>
+    <div id="form">${simple ? `<label class="cb-lab">Texte<textarea class="textarea" id="fi-txt" rows="5">${esc(e)}</textarea></label>` : `
+      <label class="cb-lab">Titre<input class="input" id="fi-titre" value="${esc(e.titre || "")}"></label>
+      <label class="cb-lab" style="margin-top:10px">Ce que c'est<textarea class="textarea" id="fi-cest" rows="4">${esc(e.cest || "")}</textarea></label>
+      ${[["faire", "Ce qui aide"], ["eviter", "À éviter pour l'instant"], ["consulter", "Quand reprendre contact ou consulter"]].map(([k, l]) => `<label class="cb-lab" style="margin-top:10px">${l} (un par ligne)<textarea class="textarea" id="fi-${k}" rows="5">${esc((e[k] || []).join("\n"))}</textarea></label>`).join("")}`}
+      <p class="hint">Mots simples : ce texte est remis au patient. Vous pouvez aussi l'ajuster avant chaque envoi.</p>
+    </div>
+    ${barre(perso)}`;
+  suivre($("#form"));
+  const garde = async () => !modifie || await confirmDialog({ title:"Changer sans enregistrer ?", message:"Vos modifications seront perdues.", confirm:"Changer" });
+  $("#fisec").onchange = async ev => { if(!(await garde())){ ev.target.value = fiSec; return; } fiSec = ev.target.value; fiKey = ""; modifie = false; vueFiche(); };
+  $("#fikey").onchange = async ev => { if(!(await garde())){ ev.target.value = fiKey; return; } fiKey = ev.target.value; modifie = false; vueFiche(); };
+  $("#save") && ($("#save").onclick = () => {
+    const v = id => $("#fi-" + id).value.trim();
+    if(simple ? !v("txt") : !v("titre")){ toast(simple ? "Le texte est vide." : "Donnez un titre à la fiche.", { type:"err" }); return; }
+    const x = simple ? v("txt") : { titre:v("titre"), cest:v("cest"), faire:lignes(v("faire")), eviter:lignes(v("eviter")), consulter:lignes(v("consulter")) };
+    sauver(n => { n.cp ||= {}; n.cp[fiSec] ||= {}; if(memes(x, CP0[fiSec][fiKey])) delete n.cp[fiSec][fiKey]; else n.cp[fiSec][fiKey] = x; }, "Enregistré. Les prochaines fiches utilisent ce texte.");
+  });
+  $("#orig") && ($("#orig").onclick = async () => { if(await confirmDialog({ title:"Revenir au texte d'origine ?", message:lib(fiKey), confirm:"Revenir à l'origine", danger:true })) sauver(n => { delete n.cp?.[fiSec]?.[fiKey]; }, "Texte d'origine rétabli."); });
 }
 
 addEventListener("beforeunload", e => { if(modifie){ e.preventDefault(); e.returnValue = ""; } });

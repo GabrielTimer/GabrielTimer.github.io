@@ -11,7 +11,13 @@ Avant de toucher au code, vérifiez si c'est faisable ici (espace kiné → **Ou
 | Ajouter, modifier ou masquer un exercice (consignes, image, vidéo, matériel) | **Exercices** → fiche de l'exercice → Modifier ; ou « Créer » |
 | Créer ou modifier un modèle (y compris un modèle fourni : il est copié) | **Créer** → Modèles, ou Outils → Modèles |
 | Changer une progression plus facile / plus difficile | Dans l'éditeur, sur un exercice : **Variantes** → « Modifier cette progression » |
-| Modifier les tests, leurs fiches techniques, les hypothèses, les drapeaux rouges | Outils → **Contenu du bilan** → « Tests par région » |
+| Changer la vidéo, le nom ou les consignes d'un test ; en ajouter ou en retirer un | Ressources → **Tests** → toucher le test → **Modifier** (ou « Ajouter un test ») ; aussi depuis l'étape Tests d'un bilan |
+| Modifier les hypothèses, les drapeaux rouges, l'ordre des tests | Outils → **Contenu du bilan** → « Tests par région » |
+| Ajouter ou masquer un motif, choisir les motifs fréquents | Outils → **Contenu du bilan** → « Motifs » |
+| Antécédents, médicaments, objectifs, traitement prévu, types de douleur, sources des tests | Outils → **Contenu du bilan** → « Listes et sources » |
+| Textes de la fiche conseils remise après le bilan | Outils → **Contenu du bilan** → « Fiche remise au patient » |
+| Reprise de course : paliers, hausse par semaine, pathologies et conseils | **Reprise de course** → « Modifier les réglages » |
+| Mot du kiné aux grandes étapes (5, 10, 20 séances…), adresse du Manuel des preuves | Outils → **Réglages du cabinet** |
 | Modifier les questions de l'entretien | Outils → **Contenu du bilan** → « Questions de l'entretien » |
 | Modifier les axes de traitement et les modèles proposés en fin de bilan | Outils → **Contenu du bilan** → « Traitement proposé » |
 | Questionnaires, fiches conseils | Outils → Questionnaires / Fiches conseils |
@@ -31,9 +37,8 @@ Partout, un bouton « Revenir au contenu d'origine » permet d'annuler vos modif
 - Vocabulaire de la lettre au médecin : `courrier.html`
 - Délais de nettoyage des programmes (21, 28 et 30 jours) : `assets/inactivite.js` et `.github/scripts/nettoyage-programmes.mjs`
 - Plage horaire des rappels (7 h – 22 h) : `.github/scripts/rappels.mjs`
-- Réglages de la reprise de course (paliers marche/course, hausse de 10 % par semaine, conseils par pathologie) : bloc `REGLAGES` en haut du script de `programmescourse.html`
 - Textes de la fiche « Si ça revient » (signes d'alerte, 3 exercices proposés par région) : `assets/rechute.js` ; consignes des tests du mois : `assets/test-maison.js`
-- Adresse du Manuel des preuves (si vous le refaites ailleurs) : `MANUEL_URL` dans `assets/manuel.js`
+- Une nouvelle région du corps dans le bilan : `bilan-kine/data.js`
 - Votre nom et votre e-mail de titulaire : `assets/config.js` **et** `firestore.rules` (les deux, toujours ensemble)
 - Une nouvelle fonction ou une nouvelle page.
 

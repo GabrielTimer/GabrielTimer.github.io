@@ -59,6 +59,7 @@ export const DEFAULTS = {
   favoris: { exercices: [] },
   accueil: { tuiles: [] },   // ordre des tuiles de l'accueil kiné (même ordre sur tous les appareils)
   sauvegarde: { derniere: 0 }, // date de la dernière sauvegarde des données (rappel sur l'accueil kiné)
+  manuel: { url: "" },   // adresse du Manuel des preuves ("" = celle d'origine)
   infoMois: { active: false, choix: "" } // affiche du mois sur l'accueil patient ("" = rotation automatique)
 };
 

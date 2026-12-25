@@ -1,8 +1,11 @@
 /* Lien entre le bilan et le « Manuel de pratique fondée sur les preuves » (document Claude, privé à Gabriel).
    Chaque onglet du manuel a un identifiant : le lien ouvre directement le bon onglet.
-   Si le manuel est refait ailleurs, changer MANUEL_URL ; si un onglet est ajouté, l'ajouter dans ONGLETS. */
+   L'adresse se change dans Réglages du cabinet → Manuel des preuves (le lien ouvre alors le début du manuel) ;
+   si un onglet est ajouté au manuel d'origine, l'ajouter dans ONGLETS. */
 
-export const MANUEL_URL = "https://claude.ai/artifact/Wy4rTkPSd4zaA8rDZt76Np";
+import { settings } from "./settings.js";
+
+const MANUEL_ORIGINE = "https://claude.ai/artifact/Wy4rTkPSd4zaA8rDZt76Np";
 
 export const ONGLETS = {
   rachis:    ["54b082ab-418c", "Rachis"],
@@ -19,7 +22,8 @@ export const ONGLETS = {
   scores:    ["f8773a2f-2b38", "Scores et seuils"]
 };
 
-export const lienOnglet = o => ONGLETS[o] ? `${MANUEL_URL}#${ONGLETS[o][0]}` : MANUEL_URL;
+export const manuelUrl = () => settings.manuel?.url || MANUEL_ORIGINE;
+export const lienOnglet = o => ONGLETS[o] && manuelUrl() === MANUEL_ORIGINE ? `${MANUEL_ORIGINE}#${ONGLETS[o][0]}` : manuelUrl();
 
 /* Hypothèse du bilan (« région:code » de bilan-kine/data.js) → [onglet, titre de la fiche] */
 const HYP = {
